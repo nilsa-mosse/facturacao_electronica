@@ -194,10 +194,12 @@ public class CompraController {
             }
         }
 
-        String pdfFile = "/uploads/faturas/" + numeroDoc + ".pdf";
+        String pdfViewUrl = "/api/compras/" + compraSalva.getId() + "/pdf";
+        String pdfDownloadUrl = "/api/compras/" + compraSalva.getId() + "/pdf?download=true";
         java.util.Map<String, Object> response = new java.util.HashMap<>();
-        response.put("pdfPath", pdfFile);
-        response.put("url", pdfFile);
+        response.put("pdfPath", pdfViewUrl);
+        response.put("url", pdfViewUrl);
+        response.put("downloadUrl", pdfDownloadUrl);
         if (!faturas.isEmpty()) {
             response.put("faturaId", faturas.get(0).getId());
             response.put("numeroFatura", numeroDoc);
@@ -279,10 +281,12 @@ public class CompraController {
             }
         }
 
-        String pdfFile = "/uploads/faturas/" + numeroDoc + ".pdf";
+        String pdfViewUrl = "/api/compras/" + compraSalva.getId() + "/pdf";
+        String pdfDownloadUrl = "/api/compras/" + compraSalva.getId() + "/pdf?download=true";
         java.util.Map<String, Object> response = new java.util.HashMap<>();
-        response.put("pdfPath", pdfFile);
-        response.put("url", pdfFile);
+        response.put("pdfPath", pdfViewUrl);
+        response.put("url", pdfViewUrl);
+        response.put("downloadUrl", pdfDownloadUrl);
         if (!faturas.isEmpty()) {
             response.put("faturaId", faturas.get(0).getId());
             response.put("numeroFatura", numeroDoc);
@@ -400,7 +404,9 @@ public class CompraController {
 
     @ResponseBody
     @GetMapping("/api/compras/{id}/pdf")
-    public ResponseEntity<org.springframework.core.io.Resource> baixarPdfPorCompraId(@PathVariable Long id) {
+    public ResponseEntity<org.springframework.core.io.Resource> baixarPdfPorCompraId(
+            @PathVariable Long id,
+            @RequestParam(value = "download", required = false, defaultValue = "false") boolean download) {
         java.util.Optional<Compra> compraOpt = compraRepository.findById(id);
         if (!compraOpt.isPresent()) {
             return ResponseEntity.notFound().build();
@@ -409,32 +415,35 @@ public class CompraController {
         if (faturas.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
+        faturas.sort((f1, f2) -> f2.getId().compareTo(f1.getId()));
         Fatura fatura = faturas.get(0);
-        try {
-            faturaService.gerarPdfFatura(fatura);
-        } catch (Exception ignored) {
+        String relativePdf = fatura.getNumeroFatura() + ".pdf";
+        java.io.File existingFile = new java.io.File("./uploads/faturas/" + relativePdf);
+        if (!existingFile.exists() || existingFile.length() == 0) {
+            try {
+                faturaService.gerarPdfFatura(fatura,
+                        org.springframework.context.i18n.LocaleContextHolder.getLocale());
+            } catch (Exception e) {
+                System.err.println("Erro ao gerar PDF sob demanda para compra " + id + ": " + e.getMessage());
+            }
         }
-        return baixarDocumentoDireto("faturas", fatura.getNumeroFatura() + ".pdf");
+        return baixarDocumentoDireto("faturas", relativePdf, download);
     }
 
     private ResponseEntity<org.springframework.core.io.Resource> baixarDocumentoDireto(String folder, String filename) {
+        return baixarDocumentoDireto(folder, filename, false);
+    }
+
+    private ResponseEntity<org.springframework.core.io.Resource> baixarDocumentoDireto(
+            String folder, String filename, boolean download) {
         try {
-            // Normalizar filename (remover prefixos de pasta se enviados)
-            String cleanName = filename.replace("\\", "/");
-            if (cleanName.contains("/")) {
-                cleanName = cleanName.substring(cleanName.lastIndexOf("/") + 1);
-            }
+            // Nome seguro para o cabeçalho Content-Disposition (ex: FT_2026_1.pdf)
+            String downloadName = filename.replace("\\", "/").replace("/", "_").replace(" ", "_");
 
             // Tentar múltiplos locais possíveis
             java.io.File file = new java.io.File("./uploads/" + folder + "/" + filename);
             if (!file.exists()) {
                 file = new java.io.File("uploads/" + folder + "/" + filename);
-            }
-            if (!file.exists()) {
-                file = new java.io.File("./uploads/" + folder + "/" + cleanName);
-            }
-            if (!file.exists()) {
-                file = new java.io.File("uploads/" + folder + "/" + cleanName);
             }
             if (!file.exists()) {
                 file = new java.io.File("src/main/resources/static/uploads/" + folder + "/" + filename);
@@ -451,10 +460,12 @@ public class CompraController {
             if (!file.exists()) {
                 return ResponseEntity.notFound().build();
             }
+            String disposition = (download ? "attachment" : "inline") + "; filename=\"" + downloadName + "\"";
             org.springframework.core.io.Resource resource = new org.springframework.core.io.UrlResource(file.toURI());
             return ResponseEntity.ok()
-                    .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + cleanName + "\"")
+                    .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, disposition)
                     .header(org.springframework.http.HttpHeaders.CONTENT_TYPE, "application/pdf")
+                    .header(org.springframework.http.HttpHeaders.CACHE_CONTROL, "no-cache, no-store, must-revalidate")
                     .body(resource);
         } catch (java.net.MalformedURLException e) {
             return ResponseEntity.status(org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR).build();

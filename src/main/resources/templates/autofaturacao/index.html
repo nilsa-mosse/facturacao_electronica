@@ -15,12 +15,12 @@
                 <!-- Page Header -->
                 <div class="row mb-4 align-items-center">
                     <div class="col-md-6">
-                        <h2 class="fw-800 text-dark"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i> <span>Autofaturação (Art. 9º DP 312/18)</span></h2>
-                        <p class="text-muted">Emissão de faturas em nome do fornecedor/particular com retenção na fonte.</p>
+                        <h2 class="fw-800 text-dark"><i class="fas fa-file-invoice-dollar me-2 text-primary"></i> <span th:text="#{autofaturacao.titulo}">Autofaturação (AF)</span></h2>
+                        <p class="text-muted" th:text="#{autofaturacao.subtitulo}">Emissão de faturas em nome do fornecedor/particular com retenção na fonte.</p>
                     </div>
                     <div class="col-md-6 text-end">
                         <a th:href="@{/autofaturacao/nova}" class="btn btn-primary shadow-sm px-4 py-2 rounded-pill">
-                            <i class="fas fa-plus me-2"></i> <span>Emitir Autofaturação</span>
+                            <i class="fas fa-plus me-2"></i> <span th:text="#{autofaturacao.nova}">Emitir Autofaturação</span>
                         </a>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
                         <div class="premium-card grad-primary">
                             <div class="info-box-icon"><i class="fas fa-file-alt"></i></div>
                             <div class="info-box-content">
-                                <span class="info-box-text">Total Emitidas (AF)</span>
+                                <span class="info-box-text" th:text="#{autofaturacao.kpi.total}">Total Emitidas (AF)</span>
                                 <span class="info-box-number" th:text="${totalCount}">0</span>
                             </div>
                         </div>
@@ -40,7 +40,7 @@
                         <div class="premium-card grad-success">
                             <div class="info-box-icon"><i class="fas fa-money-bill-wave"></i></div>
                             <div class="info-box-content">
-                                <span class="info-box-text">Volume Total de Compras</span>
+                                <span class="info-box-text" th:text="#{autofaturacao.kpi.volume}">Volume Total de Compras</span>
                                 <span class="info-box-number" th:text="${#numbers.formatDecimal(totalGeral, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</span>
                             </div>
                         </div>
@@ -49,7 +49,7 @@
                         <div class="premium-card grad-warning">
                             <div class="info-box-icon"><i class="fas fa-percentage"></i></div>
                             <div class="info-box-content">
-                                <span class="info-box-text">Total Imposto Retido</span>
+                                <span class="info-box-text" th:text="#{autofaturacao.kpi.retencoes}">Total Imposto Retido</span>
                                 <span class="info-box-number" th:text="${#numbers.formatDecimal(totalRetencoes, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</span>
                             </div>
                         </div>
@@ -64,7 +64,7 @@
                                 <i class="fas fa-balance-scale fa-2x"></i>
                             </div>
                             <div class="flex-grow-1">
-                                <h6 class="fw-bold mb-1 text-dark">Enquadramento Legal AGT</h6>
+                                <h6 class="fw-bold mb-1 text-dark" th:text="#{autofaturacao.enquadramento.titulo}">Enquadramento Legal AGT</h6>
                                 <p class="small text-muted mb-0">
                                     Conforme o Artigo 9.º do Decreto Presidencial n.º 312/18, a autofaturação é permitida na aquisição de bens a particulares e produtores agrícolas. Os documentos emitidos (AF) contêm o indicador <code class="bg-light px-1 text-dark rounded">SelfBillingIndicator = 1</code> e transmissão de retenção na fonte.
                                 </p>
@@ -76,21 +76,21 @@
                 <!-- Table Content -->
                 <div class="card border-0 shadow-sm overflow-hidden">
                     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0 fs-16 fw-700 text-dark">Histórico de Faturas de Autofaturação</h5>
+                        <h5 class="mb-0 fs-16 fw-700 text-dark" th:text="#{autofaturacao.historico.titulo}">Histórico de Faturas de Autofaturação</h5>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="bg-light small fw-bold text-muted uppercase">
                                     <tr>
-                                        <th class="ps-4">Nº Autofatura</th>
-                                        <th>Data Emissão</th>
-                                        <th>Fornecedor / Particular</th>
-                                        <th>Valor Ilíquido</th>
-                                        <th>Retenção Fonte</th>
-                                        <th>Valor Líquido Pago</th>
-                                        <th class="text-center">AGT Status</th>
-                                        <th class="text-center pe-4">Acções</th>
+                                        <th class="ps-4" th:text="#{autofaturacao.col.numero}">Nº Autofatura</th>
+                                        <th th:text="#{autofaturacao.col.data}">Data Emissão</th>
+                                        <th th:text="#{autofaturacao.col.fornecedor}">Fornecedor / Particular</th>
+                                        <th th:text="#{autofaturacao.col.iliquido}">Valor Ilíquido</th>
+                                        <th th:text="#{autofaturacao.col.retencao}">Retenção Fonte</th>
+                                        <th th:text="#{autofaturacao.col.liquido}">Valor Líquido Pago</th>
+                                        <th class="text-center" th:text="#{autofaturacao.col.agt}">AGT Status</th>
+                                        <th class="text-center pe-4" th:text="#{autofaturacao.col.acoes}">Acções</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -108,10 +108,10 @@
                                         <td class="text-success fw-bold" th:text="${#numbers.formatDecimal(af.valorPago, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</td>
                                         <td class="text-center">
                                             <span th:if="${af.enviadaAGT}" class="badge bg-soft-success text-success border border-success rounded-pill px-3 py-1">
-                                                <i class="fas fa-check-circle me-1"></i> Validada AGT
+                                                <i class="fas fa-check-circle me-1"></i> <span th:text="#{autofaturacao.agt.validada}">Validada AGT</span>
                                             </span>
                                             <span th:unless="${af.enviadaAGT}" class="badge bg-soft-warning text-warning border border-warning rounded-pill px-3 py-1">
-                                                <i class="fas fa-clock me-1"></i> Pendente AGT
+                                                <i class="fas fa-clock me-1"></i> <span th:text="#{autofaturacao.agt.pendente}">Pendente AGT</span>
                                             </span>
                                         </td>
                                         <td class="text-center pe-4">
@@ -123,7 +123,7 @@
                                     <tr th:if="${#lists.isEmpty(autofaturas)}">
                                         <td colspan="8" class="text-center py-5 text-muted bg-white">
                                             <i class="fas fa-file-invoice mb-3 fs-40 opacity-20"></i>
-                                            <p class="mb-0">Ainda não foram emitidas faturas de autofaturação.</p>
+                                            <p class="mb-0" th:text="#{autofaturacao.empty}">Ainda não foram emitidas faturas de autofaturação.</p>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -136,7 +136,7 @@
                 <div class="row mt-4">
                     <div class="col-12 text-end">
                         <a th:href="@{/dashboard}" class="btn btn-light shadow-sm border px-4 py-2">
-                            <i class="fas fa-arrow-left me-2"></i> <span>Voltar ao Dashboard</span>
+                            <i class="fas fa-arrow-left me-2"></i> <span th:text="#{dashboard.voltar}">Voltar ao Dashboard</span>
                         </a>
                     </div>
                 </div>

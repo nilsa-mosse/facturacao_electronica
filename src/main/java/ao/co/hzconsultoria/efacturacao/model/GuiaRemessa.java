@@ -43,7 +43,7 @@ public class GuiaRemessa {
     @OneToMany(mappedBy = "guiaRemessa", cascade = CascadeType.ALL, orphanRemoval = true)
     private java.util.List<EventoTracking> eventosTracking;
 
-    @Column(length = 255)
+    @Column(columnDefinition = "TEXT")
     private String hashAgt;
 
     @Column(length = 100)

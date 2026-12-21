@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class DataMigrationComponent implements CommandLineRunner {
@@ -99,15 +100,34 @@ public class DataMigrationComponent implements CommandLineRunner {
         List<User> usuarios = userRepository.findAll();
         
         for (User user : usuarios) {
-            if ("ROLE_SUPERADMIN".equals(user.getRole())) continue; // SuperAdmin não precisa de registos de permissão
+            String role = user.getRole() != null ? user.getRole().trim().toUpperCase() : "";
+            if ("ROLE_SUPERADMIN".equals(role) || "SUPERADMIN".equals(role)) continue; // SuperAdmin não precisa de registos de permissão
+
+            boolean isAdmin = "ROLE_ADMIN".equals(role) || "ADMIN".equals(role);
             
             for (String modulo : modulos) {
-                if (!permissaoRepo.findByModuloAndUsuario_Id(modulo, user.getId()).isPresent()) {
-                    boolean isAdmin = "ROLE_ADMIN".equals(user.getRole());
+                Optional<PermissaoModulo> existingOpt = permissaoRepo.findByModuloAndUsuario_Id(modulo, user.getId());
+                if (!existingOpt.isPresent()) {
                     // ADMIN tem acesso a tudo. Outros apenas a VENDAS por padrão.
-                    boolean ativo = isAdmin || (modulo.equals("VENDAS"));
-                    
+                    boolean ativo = isAdmin || ("VENDAS".equals(modulo));
                     permissaoRepo.save(new PermissaoModulo(modulo, user, ativo));
+                }
+            }
+
+            // Correcção automática para utilizadores ADMIN afectados pelo bug anterior ("ADMIN" sem prefixo "ROLE_")
+            if (isAdmin) {
+                List<PermissaoModulo> permsAdmin = permissaoRepo.findByUsuario_Id(user.getId());
+                boolean todosNaoVendasInativos = permsAdmin.stream()
+                        .filter(p -> !"VENDAS".equals(p.getModulo()))
+                        .allMatch(p -> !p.isAtivo());
+                if (todosNaoVendasInativos && !permsAdmin.isEmpty()) {
+                    for (PermissaoModulo p : permsAdmin) {
+                        if (!p.isAtivo()) {
+                            p.setAtivo(true);
+                            permissaoRepo.save(p);
+                        }
+                    }
+                    System.out.println(">>> Permissões de ADMIN restauradas automaticamente para: " + user.getLogin());
                 }
             }
         }

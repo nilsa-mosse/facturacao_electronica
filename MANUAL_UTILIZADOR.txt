@@ -2,6 +2,8 @@
                 KWANZA ERP - MANUAL DE UTILIZAÇÃO
 ===================================================================
 Versão do Sistema: 2.0
+Criado por: Sebastiao Mosse (Engenheiro de Software)
+Telefone / WhatsApp: +244 934 068 121
 Editora: HZ Consultoria
 Site: https://www.hzconsultoria.co.ao
 -------------------------------------------------------------------
@@ -75,7 +77,8 @@ Para desligar o servidor de forma correta e segura:
 PASSO 6: SUPORTE TECNICO
 -------------------------------------------------------------------
 Em caso de dúvidas ou erros técnicos:
+Engenheiro de Software: Sebastiao Mosse
+Telefone / WhatsApp: +244 934 068 121
 Email: suporte@hzconsultoria.co.ao
-WhatsApp: +244 XXX XXX XXX
 ===================================================================
 Conserve este ficheiro na pasta de instalação para consultas futuras.

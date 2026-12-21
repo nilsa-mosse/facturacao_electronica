@@ -329,7 +329,8 @@ public class HistoricoController {
 
             if (!faturas.isEmpty()) {
                 Map<String, String> res = new HashMap<>();
-                res.put("url", "/uploads/faturas/" + faturas.get(0).getNumeroFatura() + ".pdf");
+                res.put("url", "/api/compras/" + id + "/pdf");
+                res.put("downloadUrl", "/api/compras/" + id + "/pdf?download=true");
                 return ResponseEntity.ok().contentType(org.springframework.http.MediaType.APPLICATION_JSON).body(res);
             }
         }

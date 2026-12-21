@@ -176,6 +176,23 @@ public class EfaturacaoApplication {
                         } catch (Exception e) {
                                 System.err.println(">>> Erro ao migrar tabela fatura: " + e.getMessage());
                         }
+                        try {
+                                jdbcTemplate.execute("ALTER TABLE fatura MODIFY COLUMN hash TEXT NULL");
+                                System.out.println(">>> Migração: Coluna fatura.hash convertida para TEXT.");
+                        } catch (Exception e) {
+                                System.err.println(">>> Erro ao alterar coluna fatura.hash: " + e.getMessage());
+                        }
+                        try {
+                                jdbcTemplate.execute("ALTER TABLE fatura MODIFY COLUMN previous_hash TEXT NULL");
+                                System.out.println(">>> Migração: Coluna fatura.previous_hash convertida para TEXT.");
+                        } catch (Exception e) {
+                                System.err.println(">>> Erro ao alterar coluna fatura.previous_hash: " + e.getMessage());
+                        }
+                        try {
+                                jdbcTemplate.execute(
+                                                "ALTER TABLE guia_remessa MODIFY COLUMN hash_agt TEXT NULL");
+                        } catch (Exception ignored) {
+                        }
                         // Migração: Criar tabela para gestão de licenças
                         try {
                                 jdbcTemplate.execute(
@@ -319,90 +336,50 @@ public class EfaturacaoApplication {
                                                 + e.getMessage());
                         }
 
-                        // 1. Garantir que, após instalação, apenas exista o SuperAdmin ativo.
-                        // Outros utilizadores serão desactivados/limpos para deixar o sistema limpo
-                        // para receber novos dados. Isto evita problemas com FK ao apagar.
-                        userRepository.findAll().forEach(user -> {
-                                if ("superadmin".equalsIgnoreCase(user.getLogin())) {
-                                        // Garantir que o SuperAdmin está activo e com senha resetada
-                                        user.setAtivo(true);
-                                        user.setTentativasLogin(0);
-                                        user.setBloqueadoAte(null);
-                                        user.setSenha(passwordEncoder.encode("superadmin@2026"));
-                                        userRepository.save(user);
-                                } else {
-                                        // Desactivar e limpar dados sensíveis/relacionamentos para um sistema limpo
-                                        try {
-                                                user.setAtivo(false);
-                                                user.setTentativasLogin(0);
-                                                user.setBloqueadoAte(null);
-                                                user.setPermissoes(new HashSet<>());
-                                                user.setEstabelecimentos(new HashSet<>());
-                                                user.setEmpresa(null);
-                                                // opcional: remover password para forçar reset ao criar um novo
-                                                user.setSenha(null);
-                                                userRepository.save(user);
-                                        } catch (Exception ex) {
-                                                System.err.println(
-                                                                ">>> Aviso: não foi possível limpar/activar utilizador "
-                                                                                + user.getLogin()
-                                                                                + ": " + ex.getMessage());
-                                        }
-                                }
-                        });
-                        // 2. Desbloquear admin se necessário (emergência)
+                        // 1. Verificar utilizador 'admin' existente sem sobrescrever outros
+                        // utilizadores
                         Optional<User> adminOpt = userRepository.findByLogin("admin");
                         if (adminOpt.isPresent()) {
                                 User existingAdmin = adminOpt.get();
                                 boolean changed = false;
 
-                                if (existingAdmin.getTentativasLogin() > 0 || existingAdmin.getBloqueadoAte() != null) {
+                                if (existingAdmin.getTentativasLogin() > 0 || existingAdmin.getBloqueadoAte() != null
+                                                || !existingAdmin.isAtivo()) {
                                         existingAdmin.setTentativasLogin(0);
                                         existingAdmin.setBloqueadoAte(null);
                                         existingAdmin.setAtivo(true);
                                         changed = true;
                                 }
-                                // If the stored password doesn't match the default and isn't a valid BCrypt
-                                // hash,
-                                // reset it to the known default. Use regex to verify real BCrypt format (60
-                                // chars).
-                                String stored = existingAdmin.getSenha();
-                                boolean matchesDefault = (stored != null
-                                                && passwordEncoder.matches("admin123", stored));
-                                boolean isValidBcrypt = false;
-                                if (stored != null) {
-                                        // BCrypt hash format: $2a$10$<22-char-salt><31-char-hash> total length 60
-                                        isValidBcrypt = stored.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
-                                }
 
-                                // FORÇAR RESET (Para garantir que admin/admin123 funcione agora)
-                                existingAdmin.setSenha(passwordEncoder.encode("admin123"));
-                                existingAdmin.setTentativasLogin(0);
-                                existingAdmin.setBloqueadoAte(null);
-                                existingAdmin.setAtivo(true);
-                                changed = true;
+                                String stored = existingAdmin.getSenha();
+                                boolean isValidBcrypt = (stored != null
+                                                && stored.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$"));
+                                if (!isValidBcrypt) {
+                                        existingAdmin.setSenha(passwordEncoder.encode("admin123"));
+                                        changed = true;
+                                }
 
                                 if (changed) {
                                         userRepository.save(existingAdmin);
                                 }
                         }
 
-                        // 3. Criar ambiente inicial se não houver utilizadores
+                        // 2. Registar arranque em instalação limpa se não houver utilizadores
                         if (userRepository.count() == 0) {
                                 System.out.println(
                                                 "Iniciando instalação limpa: nenhuma empresa cadastrada por padrão.");
                         }
 
-                        // 3.1 Criar ou Resetar SuperAdmin de Sistema
+                        // 3. Garantir SuperAdmin de sistema activo e desassociado de empresas
                         Optional<User> superOpt = userRepository.findByLogin("superadmin");
                         if (!superOpt.isPresent()) {
-                                System.out.println("Criando SuperAdmin de emergência...");
+                                System.out.println("Criando SuperAdmin do sistema...");
                                 User superAdmin = new User();
                                 superAdmin.setLogin("superadmin");
                                 superAdmin.setSenha(passwordEncoder.encode("superadmin@2026"));
                                 superAdmin.setNome("Super Administrador");
                                 superAdmin.setRole("SUPERADMIN");
-                                superAdmin.setEmpresa(null); // Garantir que não está associado a nenhuma empresa
+                                superAdmin.setEmpresa(null);
                                 superAdmin.setAtivo(true);
                                 superAdmin.setPermissoes(new HashSet<>(Arrays.asList(
                                                 "DASHBOARD", "VENDAS", "STOCK", "FACTURACAO", "FINANCEIRO",
@@ -410,14 +387,29 @@ public class EfaturacaoApplication {
                                                 "RH")));
                                 userRepository.save(superAdmin);
                         } else {
-                                // Forçar reset de senha
                                 User superAdmin = superOpt.get();
-                                superAdmin.setSenha(passwordEncoder.encode("superadmin@2026"));
-                                superAdmin.setEmpresa(null); // Garantir que não está associado a nenhuma empresa
-                                superAdmin.setAtivo(true);
-                                superAdmin.setTentativasLogin(0);
-                                superAdmin.setBloqueadoAte(null);
-                                userRepository.save(superAdmin);
+                                boolean changed = false;
+                                String stored = superAdmin.getSenha();
+                                boolean isValidBcrypt = (stored != null
+                                                && stored.matches("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$"));
+                                if (!isValidBcrypt) {
+                                        superAdmin.setSenha(passwordEncoder.encode("superadmin@2026"));
+                                        changed = true;
+                                }
+                                if (superAdmin.getEmpresa() != null) {
+                                        superAdmin.setEmpresa(null);
+                                        changed = true;
+                                }
+                                if (!superAdmin.isAtivo() || superAdmin.getTentativasLogin() > 0
+                                                || superAdmin.getBloqueadoAte() != null) {
+                                        superAdmin.setAtivo(true);
+                                        superAdmin.setTentativasLogin(0);
+                                        superAdmin.setBloqueadoAte(null);
+                                        changed = true;
+                                }
+                                if (changed) {
+                                        userRepository.save(superAdmin);
+                                }
                         }
                 };
         }

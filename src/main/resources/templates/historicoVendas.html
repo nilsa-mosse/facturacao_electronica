@@ -21,14 +21,14 @@
                                 <div>
                                     <div class="d-flex align-items-center gap-2 mb-1">
                                         <span class="badge bg-primary bg-opacity-10 text-primary px-2.5 py-1 rounded-pill fw-semibold" style="font-size: 0.72rem;">
-                                            <i class="fas fa-layer-group me-1"></i> Facturação & Vendas
+                                            <i class="fas fa-layer-group me-1"></i> <span th:text="#{vendas.module.titulo}">Facturação &amp; Vendas</span>
                                         </span>
                                         <span class="badge bg-secondary bg-opacity-10 text-secondary px-2.5 py-1 rounded-pill" style="font-size: 0.72rem;">
-                                            <i class="fas fa-shield-alt me-1"></i> Certificado AGT
+                                            <i class="fas fa-shield-alt me-1"></i> <span th:text="#{vendas.module.agt}">Certificado AGT</span>
                                         </span>
                                     </div>
                                     <h1 class="hv-page-title mb-0" th:text="#{vendas.titulo}">Gestão Integrada de Facturas</h1>
-                                    <p class="text-muted small mb-0 mt-0.5">Histórico, consulta de certificação AGT, emissão de notas de crédito e gestão de pagamentos.</p>
+                                    <p class="text-muted small mb-0 mt-0.5" th:text="#{vendas.descricao}">Histórico, consulta de certificação AGT, emissão de notas de crédito e gestão de pagamentos.</p>
                                 </div>
                             </div>
                         </div>
@@ -36,11 +36,11 @@
                             <div class="d-inline-flex gap-2 flex-wrap justify-content-md-end">
                                 <a th:href="@{/pos}" class="btn btn-primary rounded-pill px-3.5 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2 hv-btn-action">
                                     <i class="fas fa-cash-register"></i>
-                                    <span>Ir para POS</span>
+                                    <span th:text="#{vendas.btn.pos}">Ir para POS</span>
                                 </a>
                                 <a th:href="@{/pos?tipo=FP}" class="btn btn-outline-primary bg-white rounded-pill px-3.5 py-2 fw-bold shadow-sm d-inline-flex align-items-center gap-2 hv-btn-action">
                                     <i class="fas fa-file-alt text-primary"></i>
-                                    <span>Nova Pro-forma</span>
+                                    <span th:text="#{vendas.btn.nova_fp}">Nova Pro-forma</span>
                                 </a>
                             </div>
                         </div>
@@ -58,7 +58,7 @@
                         <div class="col-sm-6 col-xl-3">
                             <div class="hv-kpi-card hv-kpi-total" onclick="filterByStatus('todos')"
                                 th:classappend="${tipo == null or tipo == 'todos' or tipo == ''} ? 'active-kpi' : ''"
-                                title="Clique para ver todas as facturas">
+                                th:title="#{vendas.kpi.title.todos}" title="Clique para ver todas as facturas">
                                 <div class="hv-kpi-content">
                                     <div class="hv-kpi-top">
                                         <span class="hv-kpi-label" th:text="#{vendas.stat.total}">Total de Facturas</span>
@@ -68,7 +68,7 @@
                                     </div>
                                     <div class="hv-kpi-number" th:text="${totalVendas}">0</div>
                                     <div class="hv-kpi-footer">
-                                        <span class="hv-kpi-tag"><i class="fas fa-list-ul me-1"></i> Todos os registos</span>
+                                        <span class="hv-kpi-tag"><i class="fas fa-list-ul me-1"></i> <span th:text="#{vendas.kpi.todos_registos}">Todos os registos</span></span>
                                     </div>
                                 </div>
                                 <div class="hv-kpi-accent"></div>
@@ -79,7 +79,7 @@
                         <div class="col-sm-6 col-xl-3">
                             <div class="hv-kpi-card hv-kpi-success" onclick="filterByStatus('EMITIDA')"
                                 th:classappend="${tipo == 'EMITIDA'} ? 'active-kpi' : ''"
-                                title="Clique para filtrar apenas Emitidas">
+                                th:title="#{vendas.kpi.title.emitidas}" title="Clique para filtrar apenas Emitidas">
                                 <div class="hv-kpi-content">
                                     <div class="hv-kpi-top">
                                         <span class="hv-kpi-label" th:text="#{vendas.stat.emitidas}">Emitidas</span>
@@ -89,7 +89,7 @@
                                     </div>
                                     <div class="hv-kpi-number text-success" th:text="${emitidasCount}">0</div>
                                     <div class="hv-kpi-footer">
-                                        <span class="hv-kpi-tag text-success"><i class="fas fa-check-double me-1"></i> Facturas válidas</span>
+                                        <span class="hv-kpi-tag text-success"><i class="fas fa-check-double me-1"></i> <span th:text="#{vendas.kpi.validas}">Facturas válidas</span></span>
                                     </div>
                                 </div>
                                 <div class="hv-kpi-accent"></div>
@@ -100,7 +100,7 @@
                         <div class="col-sm-6 col-xl-3">
                             <div class="hv-kpi-card hv-kpi-warning" onclick="filterByStatus('SUBSTITUIDA')"
                                 th:classappend="${tipo == 'SUBSTITUIDA'} ? 'active-kpi' : ''"
-                                title="Clique para filtrar apenas Substituídas">
+                                th:title="#{vendas.kpi.title.substituidas}" title="Clique para filtrar apenas Substituídas">
                                 <div class="hv-kpi-content">
                                     <div class="hv-kpi-top">
                                         <span class="hv-kpi-label" th:text="#{vendas.stat.substituidas}">Substituídas</span>
@@ -110,7 +110,7 @@
                                     </div>
                                     <div class="hv-kpi-number text-warning" th:text="${substituidasCount != null ? substituidasCount : 0}">0</div>
                                     <div class="hv-kpi-footer">
-                                        <span class="hv-kpi-tag text-warning"><i class="fas fa-exchange-alt me-1"></i> Facturas rectificadas</span>
+                                        <span class="hv-kpi-tag text-warning"><i class="fas fa-exchange-alt me-1"></i> <span th:text="#{vendas.kpi.rectificadas}">Facturas rectificadas</span></span>
                                     </div>
                                 </div>
                                 <div class="hv-kpi-accent"></div>
@@ -121,7 +121,7 @@
                         <div class="col-sm-6 col-xl-3">
                             <div class="hv-kpi-card hv-kpi-danger" onclick="filterByStatus('CANCELADA')"
                                 th:classappend="${tipo == 'CANCELADA' or tipo == 'canceladas'} ? 'active-kpi' : ''"
-                                title="Clique para filtrar apenas Anuladas">
+                                th:title="#{vendas.kpi.title.anuladas}" title="Clique para filtrar apenas Anuladas">
                                 <div class="hv-kpi-content">
                                     <div class="hv-kpi-top">
                                         <span class="hv-kpi-label" th:text="#{vendas.stat.anuladas}">Anuladas</span>
@@ -131,7 +131,7 @@
                                     </div>
                                     <div class="hv-kpi-number text-danger" th:text="${canceladasCount}">0</div>
                                     <div class="hv-kpi-footer">
-                                        <span class="hv-kpi-tag text-danger"><i class="fas fa-times-circle me-1"></i> Facturas canceladas</span>
+                                        <span class="hv-kpi-tag text-danger"><i class="fas fa-times-circle me-1"></i> <span th:text="#{vendas.kpi.canceladas}">Facturas canceladas</span></span>
                                     </div>
                                 </div>
                                 <div class="hv-kpi-accent"></div>
@@ -147,28 +147,28 @@
                             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pb-3 mb-3 border-bottom">
                                 <div class="hv-segment-tabs d-inline-flex p-1 rounded-pill bg-light border flex-wrap">
                                     <button type="button" class="hv-tab-btn" th:classappend="${tipo == null or tipo == 'todos' or tipo == ''} ? 'active' : ''" onclick="filterByStatus('todos')">
-                                        <i class="fas fa-border-all me-1.5"></i> Todos
+                                        <i class="fas fa-border-all me-1.5"></i> <span th:text="#{vendas.tab.todos}">Todos</span>
                                     </button>
                                     <button type="button" class="hv-tab-btn" th:classappend="${tipo == 'EMITIDA'} ? 'active' : ''" onclick="filterByStatus('EMITIDA')">
-                                        <i class="fas fa-check-circle me-1.5 text-success"></i> Emitidas
+                                        <i class="fas fa-check-circle me-1.5 text-success"></i> <span th:text="#{vendas.tab.emitidas}">Emitidas</span>
                                     </button>
                                     <button type="button" class="hv-tab-btn" th:classappend="${tipo == 'FT'} ? 'active' : ''" onclick="filterByStatus('FT')">
-                                        <i class="fas fa-file-invoice me-1.5 text-primary"></i> Faturas (FT)
+                                        <i class="fas fa-file-invoice me-1.5 text-primary"></i> <span th:text="#{vendas.tab.ft}">Faturas (FT)</span>
                                     </button>
                                     <button type="button" class="hv-tab-btn" th:classappend="${tipo == 'FP'} ? 'active' : ''" onclick="filterByStatus('FP')">
-                                        <i class="fas fa-file-alt me-1.5 text-purple"></i> Pro-formas (FP)
+                                        <i class="fas fa-file-alt me-1.5 text-purple"></i> <span th:text="#{vendas.tab.fp}">Pro-formas (FP)</span>
                                     </button>
                                     <button type="button" class="hv-tab-btn" th:classappend="${tipo == 'SUBSTITUIDA'} ? 'active' : ''" onclick="filterByStatus('SUBSTITUIDA')">
-                                        <i class="fas fa-sync me-1.5 text-warning"></i> Substituídas
+                                        <i class="fas fa-sync me-1.5 text-warning"></i> <span th:text="#{vendas.tab.substituidas}">Substituídas</span>
                                     </button>
                                     <button type="button" class="hv-tab-btn" th:classappend="${tipo == 'CANCELADA' or tipo == 'canceladas'} ? 'active' : ''" onclick="filterByStatus('CANCELADA')">
-                                        <i class="fas fa-ban me-1.5 text-danger"></i> Anuladas
+                                        <i class="fas fa-ban me-1.5 text-danger"></i> <span th:text="#{vendas.tab.anuladas}">Anuladas</span>
                                     </button>
                                 </div>
 
                                 <div class="d-flex align-items-center gap-2">
-                                    <a th:href="@{/historico-vendas}" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold text-muted" title="Limpar todos os filtros">
-                                        <i class="fas fa-redo-alt me-1 text-secondary"></i> Redefinir
+                                    <a th:href="@{/historico-vendas}" class="btn btn-sm btn-light border rounded-pill px-3 fw-semibold text-muted" th:title="#{vendas.btn.redefinir.title}" title="Limpar todos os filtros">
+                                        <i class="fas fa-redo-alt me-1 text-secondary"></i> <span th:text="#{vendas.btn.redefinir}">Redefinir</span>
                                     </a>
                                 </div>
                             </div>
@@ -184,7 +184,7 @@
                                     </label>
                                     <div class="input-group hv-input-group">
                                         <input type="date" name="dataInicio" th:value="${dataInicio}"
-                                            class="form-control hv-input" placeholder="dd/mm/aaaa">
+                                            class="form-control hv-input" th:placeholder="#{vendas.filter.data_inicio}" placeholder="dd/mm/aaaa">
                                     </div>
                                 </div>
 
@@ -194,7 +194,7 @@
                                     </label>
                                     <div class="input-group hv-input-group">
                                         <input type="date" name="dataFim" th:value="${dataFim}"
-                                            class="form-control hv-input" placeholder="dd/mm/aaaa">
+                                            class="form-control hv-input" th:placeholder="#{vendas.filter.data_fim}" placeholder="dd/mm/aaaa">
                                     </div>
                                 </div>
 
@@ -208,13 +208,13 @@
                                         </span>
                                         <input type="text" name="pesquisa" th:value="${pesquisa}"
                                             class="form-control hv-input border-start-0 ps-1"
-                                            placeholder="Nº da factura, cliente, NIF ou artigo...">
+                                            th:placeholder="#{vendas.filter.pesquisa_ph}" placeholder="Nº da factura, cliente, NIF ou artigo...">
                                     </div>
                                 </div>
 
                                 <div class="col-md-2 col-sm-4 d-grid">
                                     <button class="btn btn-primary rounded-pill py-2.5 fw-bold shadow-sm hv-btn-action" type="submit">
-                                        <i class="fas fa-filter me-1.5"></i> Filtrar
+                                        <i class="fas fa-filter me-1.5"></i> <span th:text="#{vendas.btn.filtrar}">Filtrar</span>
                                     </button>
                                 </div>
                             </form>
@@ -227,24 +227,24 @@
                             <div>
                                 <h5 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
                                     <i class="fas fa-list-check text-primary"></i>
-                                    <span>Lista de Documentos</span>
+                                    <span th:text="#{vendas.lbl.documentos}">Lista de Documentos</span>
                                     <span class="badge bg-light text-muted border rounded-pill px-2.5 py-1" style="font-size: 0.75rem;">
-                                        Página <span th:text="${currentPage}">1</span> de <span th:text="${totalPages > 0 ? totalPages : 1}">1</span>
+                                        <span th:text="#{vendas.lbl.pagina}">Página</span> <span th:text="${currentPage}">1</span> <span th:text="#{vendas.lbl.de}">de</span> <span th:text="${totalPages > 0 ? totalPages : 1}">1</span>
                                     </span>
                                 </h5>
                             </div>
                             <div class="text-muted small">
                                 <span class="d-inline-flex align-items-center me-3">
-                                    <span class="hv-status-bullet bg-success me-1.5"></span> Emitida
+                                    <span class="hv-status-bullet bg-success me-1.5"></span> <span th:text="#{vendas.legend.emitida}">Emitida</span>
                                 </span>
                                 <span class="d-inline-flex align-items-center me-3">
-                                    <span class="hv-status-bullet bg-primary me-1.5"></span> AGT Certificada
+                                    <span class="hv-status-bullet bg-primary me-1.5"></span> <span th:text="#{vendas.legend.agt}">AGT Certificada</span>
                                 </span>
                                 <span class="d-inline-flex align-items-center me-3">
-                                    <span class="hv-status-bullet bg-warning me-1.5"></span> Substituída
+                                    <span class="hv-status-bullet bg-warning me-1.5"></span> <span th:text="#{vendas.legend.substituida}">Substituída</span>
                                 </span>
                                 <span class="d-inline-flex align-items-center">
-                                    <span class="hv-status-bullet bg-danger me-1.5"></span> Anulada
+                                    <span class="hv-status-bullet bg-danger me-1.5"></span> <span th:text="#{vendas.legend.anulada}">Anulada</span>
                                 </span>
                             </div>
                         </div>
@@ -271,14 +271,14 @@
                                                     <span class="hv-doc-id" th:text="'#' + ${compra.id}">#0</span>
                                                     <a href="javascript:void(0)"
                                                         th:onclick="'visualizarFactura(' + ${compra.id} + ')'"
-                                                        class="text-muted hv-quick-eye" title="Pré-visualizar rápido">
+                                                        class="text-muted hv-quick-eye" th:title="#{vendas.acoes.preview}" title="Pré-visualizar rápido">
                                                         <i class="fas fa-external-link-alt"></i>
                                                     </a>
                                                 </div>
                                                 <div th:if="${compra.faturaReferencia != null}" class="mt-1">
                                                     <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-2 py-0.5"
                                                         th:title="'Substitui a Factura #' + ${compra.faturaReferencia.id}" style="font-size: 0.68rem;">
-                                                        <i class="fas fa-sync me-1"></i> Ref. #<span th:text="${compra.faturaReferencia.id}"></span>
+                                                        <i class="fas fa-sync me-1"></i> <span th:text="#{vendas.tipo.ref}">Ref. #</span><span th:text="${compra.faturaReferencia.id}"></span>
                                                     </span>
                                                 </div>
                                                 <div class="hv-doc-date mt-1 text-muted">
@@ -291,19 +291,19 @@
                                             <td>
                                                 <th:block th:switch="${compra.tipoDocumento}">
                                                     <span th:case="'FT'" class="hv-type-badge hv-type-ft">
-                                                        <i class="fas fa-file-invoice me-1"></i> FT &bull; Fatura
+                                                        <i class="fas fa-file-invoice me-1"></i> <span th:text="#{vendas.tipo.ft}">FT • Fatura</span>
                                                     </span>
                                                     <span th:case="'FR'" class="hv-type-badge hv-type-fr">
-                                                        <i class="fas fa-receipt me-1"></i> FR &bull; Recibo
+                                                        <i class="fas fa-receipt me-1"></i> <span th:text="#{vendas.tipo.fr}">FR • Recibo</span>
                                                     </span>
                                                     <span th:case="'FP'" class="hv-type-badge hv-type-fp">
-                                                        <i class="fas fa-file-alt me-1"></i> FP &bull; Pro-forma
+                                                        <i class="fas fa-file-alt me-1"></i> <span th:text="#{vendas.tipo.fp}">FP • Pro-forma</span>
                                                     </span>
                                                     <span th:case="'NC'" class="hv-type-badge hv-type-nc">
-                                                        <i class="fas fa-minus-circle me-1"></i> NC &bull; Crédito
+                                                        <i class="fas fa-minus-circle me-1"></i> <span th:text="#{vendas.tipo.nc}">NC • Crédito</span>
                                                     </span>
                                                     <span th:case="'ND'" class="hv-type-badge hv-type-nd">
-                                                        <i class="fas fa-plus-circle me-1"></i> ND &bull; Débito
+                                                        <i class="fas fa-plus-circle me-1"></i> <span th:text="#{vendas.tipo.nd}">ND • Débito</span>
                                                     </span>
                                                     <span th:case="*" class="hv-type-badge hv-type-default" th:text="${compra.tipoDocumento ?: '-'}">-</span>
                                                 </th:block>
@@ -342,7 +342,7 @@
                                                         <span th:text="${compra.formaPagamento}">CASH</span>
                                                     </span>
                                                     <div th:if="${compra.referenciaMulticaixa != null and !compra.referenciaMulticaixa.isEmpty()}"
-                                                        class="hv-pay-ref mt-1" title="Referência de pagamento">
+                                                        class="hv-pay-ref mt-1" th:title="#{vendas.ref_pagamento}" title="Referência de pagamento">
                                                         <i class="fas fa-barcode me-1"></i> <span th:text="${compra.referenciaMulticaixa}"></span>
                                                     </div>
                                                     <div th:if="${compra.bancoMulticaixa != null and !compra.bancoMulticaixa.isEmpty()}"
@@ -360,23 +360,23 @@
                                                 <!-- Pro-forma (FP) -->
                                                 <th:block th:if="${compra.tipoDocumento == 'FP'}">
                                                     <span th:if="${compra.status == 'EMITIDA'}" class="hv-status-tag hv-status-primary">
-                                                        <i class="fas fa-file-alt me-1"></i> Emitida
+                                                        <i class="fas fa-file-alt me-1"></i> <span th:text="#{vendas.status.emitida}">Emitida</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'RASCUNHO'}" class="hv-status-tag hv-status-secondary">
-                                                        <i class="fas fa-pencil-alt me-1"></i> Rascunho
+                                                        <i class="fas fa-pencil-alt me-1"></i> <span th:text="#{vendas.status.rascunho}">Rascunho</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'APROVADA'}" class="hv-status-tag hv-status-success">
-                                                        <i class="fas fa-thumbs-up me-1"></i> Aprovada
+                                                        <i class="fas fa-thumbs-up me-1"></i> <span th:text="#{vendas.status.aprovada}">Aprovada</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'REJEITADA'}" class="hv-status-tag hv-status-danger">
-                                                        <i class="fas fa-thumbs-down me-1"></i> Rejeitada
+                                                        <i class="fas fa-thumbs-down me-1"></i> <span th:text="#{vendas.status.rejeitada}">Rejeitada</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'CONVERTIDA'}" class="hv-status-tag hv-status-warning">
-                                                        <i class="fas fa-exchange-alt me-1"></i> Convertida
+                                                        <i class="fas fa-exchange-alt me-1"></i> <span th:text="#{vendas.status.convertida}">Convertida</span>
                                                     </span>
                                                     <div th:if="${compra.status == 'CANCELADA' or compra.status == 'ANULADA'}" class="d-flex flex-column align-items-center">
                                                         <span class="hv-status-tag hv-status-danger" th:title="${compra.motivoAnulacao}">
-                                                            <i class="fas fa-ban me-1"></i> Anulada
+                                                            <i class="fas fa-ban me-1"></i> <span th:text="#{vendas.status.anulada}">Anulada</span>
                                                         </span>
                                                         <small class="text-danger mt-1 font-monospace" style="font-size:0.68rem;" th:text="${compra.motivoAnulacao}"></small>
                                                     </div>
@@ -385,41 +385,41 @@
                                                 <!-- Facturas (FT) -->
                                                 <th:block th:if="${compra.tipoDocumento == 'FT'}">
                                                     <span th:if="${compra.status == 'RASCUNHO'}" class="hv-status-tag hv-status-secondary">
-                                                        <i class="fas fa-pencil-alt me-1"></i> Rascunho
+                                                        <i class="fas fa-pencil-alt me-1"></i> <span th:text="#{vendas.status.rascunho}">Rascunho</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'EMITIDA'}" class="hv-status-tag hv-status-success">
-                                                        <i class="fas fa-check-circle me-1"></i> Emitida
+                                                        <i class="fas fa-check-circle me-1"></i> <span th:text="#{vendas.status.emitida}">Emitida</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'VALIDADA_AGT'}" class="hv-status-tag hv-status-agt">
-                                                        <i class="fas fa-shield-alt me-1"></i> Validada AGT
+                                                        <i class="fas fa-shield-alt me-1"></i> <span th:text="#{vendas.status.validada_agt}">Validada AGT</span>
                                                     </span>
                                                     <div th:if="${compra.status == 'PARCIALMENTE_PAGA'}" class="d-flex flex-column align-items-center">
                                                         <span class="hv-status-tag hv-status-warning mb-1">
-                                                            <i class="fas fa-money-bill-wave me-1"></i> Parc. Paga
+                                                            <i class="fas fa-money-bill-wave me-1"></i> <span th:text="#{vendas.status.parc_paga}">Parc. Paga</span>
                                                         </span>
                                                         <small class="text-muted fw-bold" style="font-size:0.68rem;"
                                                             th:text="${compra.valorPago != null ? #numbers.formatDecimal(compra.valorPago,1,'POINT',2,'COMMA') + ' Kz pago' : ''}"></small>
                                                     </div>
                                                     <span th:if="${compra.status == 'PAGA'}" class="hv-status-tag hv-status-paid">
-                                                        <i class="fas fa-check-double me-1"></i> Paga
+                                                        <i class="fas fa-check-double me-1"></i> <span th:text="#{vendas.status.paga}">Paga</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'VENCIDA'}" class="hv-status-tag hv-status-danger">
-                                                        <i class="fas fa-clock me-1"></i> Vencida
+                                                        <i class="fas fa-clock me-1"></i> <span th:text="#{vendas.status.vencida}">Vencida</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'SUBSTITUIDA'}" class="hv-status-tag hv-status-warning">
-                                                        <i class="fas fa-sync me-1"></i> Substituída
+                                                        <i class="fas fa-sync me-1"></i> <span th:text="#{vendas.status.substituida}">Substituída</span>
                                                     </span>
                                                     <div th:if="${compra.status == 'CANCELADA' or compra.status == 'ANULADA'}" class="d-flex flex-column align-items-center">
                                                         <span class="hv-status-tag hv-status-danger" th:title="${compra.motivoAnulacao}">
-                                                            <i class="fas fa-times-circle me-1"></i> Anulada
+                                                            <i class="fas fa-times-circle me-1"></i> <span th:text="#{vendas.status.anulada}">Anulada</span>
                                                         </span>
                                                         <small class="text-danger mt-1" style="font-size:0.68rem;" th:text="${compra.motivoAnulacao}"></small>
                                                     </div>
 
                                                     <!-- Selo AGT -->
                                                     <div th:if="${comprasEnviadasAgt != null and #lists.contains(comprasEnviadasAgt, compra.id)}" class="mt-1">
-                                                        <span class="hv-agt-badge" title="Comunicada e validada pelo webservice da AGT">
-                                                            <i class="fas fa-shield-check me-1"></i> AGT OK
+                                                        <span class="hv-agt-badge" th:title="#{vendas.agt.comunicada_title}" title="Comunicada e validada pelo webservice da AGT">
+                                                            <i class="fas fa-shield-check me-1"></i> <span th:text="#{vendas.agt.ok}">AGT OK</span>
                                                         </span>
                                                     </div>
                                                 </th:block>
@@ -427,24 +427,24 @@
                                                 <!-- Facturas-Recibo (FR) -->
                                                 <th:block th:if="${compra.tipoDocumento == 'FR'}">
                                                     <span th:if="${compra.status == 'RASCUNHO'}" class="hv-status-tag hv-status-secondary">
-                                                        <i class="fas fa-pencil-alt me-1"></i> Rascunho
+                                                        <i class="fas fa-pencil-alt me-1"></i> <span th:text="#{vendas.status.rascunho}">Rascunho</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'EMITIDA'}" class="hv-status-tag hv-status-success">
-                                                        <i class="fas fa-check-circle me-1"></i> Emitida
+                                                        <i class="fas fa-check-circle me-1"></i> <span th:text="#{vendas.status.emitida}">Emitida</span>
                                                     </span>
                                                     <span th:if="${compra.status == 'VALIDADA_AGT'}" class="hv-status-tag hv-status-agt">
-                                                        <i class="fas fa-shield-alt me-1"></i> Validada AGT
+                                                        <i class="fas fa-shield-alt me-1"></i> <span th:text="#{vendas.status.validada_agt}">Validada AGT</span>
                                                     </span>
                                                     <div th:if="${compra.status == 'CANCELADA' or compra.status == 'ANULADA'}" class="d-flex flex-column align-items-center">
                                                         <span class="hv-status-tag hv-status-danger" th:title="${compra.motivoAnulacao}">
-                                                            <i class="fas fa-times-circle me-1"></i> Anulada
+                                                            <i class="fas fa-times-circle me-1"></i> <span th:text="#{vendas.status.anulada}">Anulada</span>
                                                         </span>
                                                         <small class="text-danger mt-1" style="font-size:0.68rem;" th:text="${compra.motivoAnulacao}"></small>
                                                     </div>
                                                     <!-- Selo AGT -->
                                                     <div th:if="${comprasEnviadasAgt != null and #lists.contains(comprasEnviadasAgt, compra.id)}" class="mt-1">
                                                         <span class="hv-agt-badge">
-                                                            <i class="fas fa-shield-check me-1"></i> AGT OK
+                                                            <i class="fas fa-shield-check me-1"></i> <span th:text="#{vendas.agt.ok}">AGT OK</span>
                                                         </span>
                                                     </div>
                                                 </th:block>
@@ -462,7 +462,7 @@
                                                     <button type="button"
                                                         th:onclick="'visualizarFactura(' + ${compra.id} + ')'"
                                                         class="btn btn-sm hv-action-btn-primary"
-                                                        title="Pré-visualizar Factura / Documento">
+                                                        th:title="#{vendas.acoes.visualizar}" title="Pré-visualizar Factura / Documento">
                                                         <i class="fas fa-eye"></i>
                                                     </button>
 
@@ -470,7 +470,7 @@
                                                     <div class="dropdown d-inline-block">
                                                         <button class="btn btn-sm hv-action-btn-secondary dropdown-toggle"
                                                             type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                                                            title="Mais acções do documento">
+                                                            th:title="#{vendas.acoes.mais}" title="Mais acções do documento">
                                                             <i class="fas fa-ellipsis-v"></i>
                                                         </button>
                                                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 hv-dropdown-menu">
@@ -479,35 +479,35 @@
                                                             <th:block th:if="${compra.tipoDocumento == 'FP'}">
                                                                 <li th:if="${compra.status != 'CONVERTIDA' and compra.status != 'CANCELADA' and compra.status != 'ANULADA'}">
                                                                     <a th:href="@{'/pos?editar=' + ${compra.id}}" class="dropdown-item">
-                                                                        <i class="fas fa-edit text-warning"></i> Editar Pro-forma
+                                                                        <i class="fas fa-edit text-warning"></i> <span th:text="#{vendas.acoes.editar_fp}">Editar Pro-forma</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a th:href="@{'/historico-vendas/proforma/duplicar/' + ${compra.id}}" class="dropdown-item">
-                                                                        <i class="fas fa-copy text-secondary"></i> Duplicar Documento
+                                                                        <i class="fas fa-copy text-secondary"></i> <span th:text="#{vendas.acoes.duplicar}">Duplicar Documento</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status != 'CONVERTIDA' and compra.status != 'CANCELADA' and compra.status != 'ANULADA'}">
                                                                     <a th:href="@{'/historico-vendas/proforma/converter/' + ${compra.id}}" class="dropdown-item"
                                                                         onclick="return confirm('Converter esta Pro-forma em Factura (FT)?')">
-                                                                        <i class="fas fa-exchange-alt text-success"></i> Converter em FT
+                                                                        <i class="fas fa-exchange-alt text-success"></i> <span th:text="#{vendas.acoes.converter_ft}">Converter em FT</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'abrirModalEnviar(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-envelope text-primary"></i> Enviar por Email
+                                                                        <i class="fas fa-envelope text-primary"></i> <span th:text="#{vendas.acoes.enviar_email}">Enviar por Email</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'enviarWhatsApp(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fab fa-whatsapp text-success"></i> Enviar por WhatsApp
+                                                                        <i class="fab fa-whatsapp text-success"></i> <span th:text="#{vendas.acoes.enviar_wp}">Enviar por WhatsApp</span>
                                                                     </a>
                                                                 </li>
                                                                 <th:block th:if="${isAdmin and compra.status != 'CANCELADA' and compra.status != 'ANULADA' and compra.status != 'CONVERTIDA'}">
                                                                     <li><hr class="dropdown-divider"></li>
                                                                     <li>
                                                                         <a href="javascript:void(0)" th:onclick="'abrirModalAnular(' + ${compra.id} + ')'" class="dropdown-item text-danger">
-                                                                            <i class="fas fa-ban"></i> Anular Pro-forma
+                                                                            <i class="fas fa-ban"></i> <span th:text="#{vendas.acoes.anular_fp}">Anular Pro-forma</span>
                                                                         </a>
                                                                     </li>
                                                                 </th:block>
@@ -517,56 +517,56 @@
                                                             <th:block th:if="${compra.tipoDocumento == 'FT'}">
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'gerarPDF(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-file-pdf text-danger"></i> Descarregar PDF
+                                                                        <i class="fas fa-file-pdf text-danger"></i> <span th:text="#{vendas.acoes.baixar_pdf}">Descarregar PDF</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'abrirModalEmailFT(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-envelope text-primary"></i> Enviar por Email
+                                                                        <i class="fas fa-envelope text-primary"></i> <span th:text="#{vendas.acoes.enviar_email}">Enviar por Email</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status != 'PAGA' and compra.status != 'ANULADA' and compra.status != 'CANCELADA'}">
                                                                     <a href="javascript:void(0)" th:onclick="'abrirModalPagamento(' + ${compra.id} + ', ' + ${compra.total} + ', ' + (${compra.valorPago} != null ? ${compra.valorPago} : 0) + ', false)'" class="dropdown-item">
-                                                                        <i class="fas fa-coins text-warning"></i> Pagamento Parcial
+                                                                        <i class="fas fa-coins text-warning"></i> <span th:text="#{vendas.acoes.pag_parcial}">Pagamento Parcial</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status != 'PAGA' and compra.status != 'ANULADA' and compra.status != 'CANCELADA'}">
                                                                     <a href="javascript:void(0)" th:onclick="'abrirModalPagamento(' + ${compra.id} + ', ' + ${compra.total} + ', ' + (${compra.valorPago} != null ? ${compra.valorPago} : 0) + ', true)'" class="dropdown-item">
-                                                                        <i class="fas fa-check-double text-success"></i> Pagamento Total
+                                                                        <i class="fas fa-check-double text-success"></i> <span th:text="#{vendas.acoes.pag_total}">Pagamento Total</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status == 'EMITIDA'}">
                                                                     <a th:href="@{'/historico-vendas/converter-fr/' + ${compra.id}}" class="dropdown-item"
                                                                         onclick="return confirm('Converter esta Factura em Factura-Recibo (FR)?')">
-                                                                        <i class="fas fa-receipt text-secondary"></i> Converter para FR
+                                                                        <i class="fas fa-receipt text-secondary"></i> <span th:text="#{vendas.acoes.converter_fr}">Converter para FR</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status != 'ANULADA' and compra.status != 'CANCELADA'}">
                                                                     <a th:href="@{'/historico-vendas/nota-credito/' + ${compra.id}}" class="dropdown-item">
-                                                                        <i class="fas fa-minus-circle" style="color:#6f42c1;"></i> Emitir Nota de Crédito
+                                                                        <i class="fas fa-minus-circle" style="color:#6f42c1;"></i> <span th:text="#{vendas.acoes.nota_credito}">Emitir Nota de Crédito</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status != 'ANULADA' and compra.status != 'CANCELADA'}">
                                                                     <a th:href="@{'/historico-vendas/nota-debito/' + ${compra.id}}" class="dropdown-item">
-                                                                        <i class="fas fa-plus-circle text-danger"></i> Emitir Nota de Débito
+                                                                        <i class="fas fa-plus-circle text-danger"></i> <span th:text="#{vendas.acoes.nota_debito}">Emitir Nota de Débito</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'consultarAGT(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-satellite-dish text-info"></i> Consultar Estado AGT
+                                                                        <i class="fas fa-satellite-dish text-info"></i> <span th:text="#{vendas.acoes.estado_agt}">Consultar Estado AGT</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${isAdmin and (compra.status == 'CANCELADA' or compra.status == 'ANULADA') and (comprasEnviadasAgt == null or not #lists.contains(comprasEnviadasAgt, compra.id))}">
                                                                     <a th:href="@{'/historico-vendas/restaurar/' + ${compra.id}}" class="dropdown-item text-success"
                                                                         onclick="return confirm('Confirmar restauração da factura?')">
-                                                                        <i class="fas fa-undo-alt"></i> Restaurar Factura
+                                                                        <i class="fas fa-undo-alt"></i> <span th:text="#{vendas.acoes.restaurar}">Restaurar Factura</span>
                                                                     </a>
                                                                 </li>
                                                                 <th:block th:if="${isAdmin and compra.status != 'VALIDADA_AGT' and compra.status != 'CANCELADA' and compra.status != 'ANULADA' and (comprasEnviadasAgt == null or not #lists.contains(comprasEnviadasAgt, compra.id))}">
                                                                     <li><hr class="dropdown-divider"></li>
                                                                     <li>
                                                                         <a href="javascript:void(0)" th:onclick="'abrirModalAnular(' + ${compra.id} + ')'" class="dropdown-item text-danger">
-                                                                            <i class="fas fa-ban"></i> Anular Documento
+                                                                            <i class="fas fa-ban"></i> <span th:text="#{vendas.acoes.anular}">Anular Documento</span>
                                                                         </a>
                                                                     </li>
                                                                 </th:block>
@@ -576,22 +576,22 @@
                                                             <th:block th:if="${compra.tipoDocumento == 'FR'}">
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'gerarPDF(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-print text-primary"></i> Imprimir Documento
+                                                                        <i class="fas fa-print text-primary"></i> <span th:text="#{vendas.acoes.imprimir}">Imprimir Documento</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'abrirModalEmailFT(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-envelope text-info"></i> Enviar por Email (PDF)
+                                                                        <i class="fas fa-envelope text-info"></i> <span th:text="#{vendas.acoes.enviar_email_pdf}">Enviar por Email (PDF)</span>
                                                                     </a>
                                                                 </li>
                                                                 <li th:if="${compra.status != 'ANULADA' and compra.status != 'CANCELADA'}">
                                                                     <a th:href="@{'/historico-vendas/nota-credito/' + ${compra.id}}" class="dropdown-item">
-                                                                        <i class="fas fa-minus-circle" style="color:#6f42c1;"></i> Emitir Nota de Crédito
+                                                                        <i class="fas fa-minus-circle" style="color:#6f42c1;"></i> <span th:text="#{vendas.acoes.nota_credito}">Emitir Nota de Crédito</span>
                                                                     </a>
                                                                 </li>
                                                                 <li>
                                                                     <a href="javascript:void(0)" th:onclick="'consultarAGT(' + ${compra.id} + ')'" class="dropdown-item">
-                                                                        <i class="fas fa-satellite-dish text-success"></i> Consultar Estado AGT
+                                                                        <i class="fas fa-satellite-dish text-success"></i> <span th:text="#{vendas.acoes.estado_agt}">Consultar Estado AGT</span>
                                                                     </a>
                                                                 </li>
                                                             </th:block>
@@ -608,14 +608,14 @@
                                                     <div class="hv-empty-icon mb-3">
                                                         <i class="fas fa-search-dollar"></i>
                                                     </div>
-                                                    <h5 class="fw-bold text-dark mb-1">Nenhum documento encontrado</h5>
+                                                    <h5 class="fw-bold text-dark mb-1" th:text="#{vendas.sem_docs}">Nenhum documento encontrado</h5>
                                                     <p class="text-muted small mb-3" th:text="#{vendas.empty}">Nenhuma factura encontrada com os filtros aplicados.</p>
                                                     <div class="d-flex justify-content-center gap-2">
                                                         <a th:href="@{/historico-vendas}" class="btn btn-outline-primary rounded-pill px-4 btn-sm fw-bold">
-                                                            <i class="fas fa-redo-alt me-1"></i> Limpar Filtros
+                                                            <i class="fas fa-redo-alt me-1"></i> <span th:text="#{vendas.btn.limpar}">Limpar Filtros</span>
                                                         </a>
                                                         <a th:href="@{/pos}" class="btn btn-primary rounded-pill px-4 btn-sm fw-bold">
-                                                            <i class="fas fa-plus me-1"></i> Emitir Nova Factura
+                                                            <i class="fas fa-plus me-1"></i> <span th:text="#{vendas.btn.emitir}">Emitir Nova Factura</span>
                                                         </a>
                                                     </div>
                                                 </div>
@@ -629,7 +629,7 @@
                         <!-- Footer da Tabela com Paginação Estilizada -->
                         <div class="card-footer bg-white border-0 py-3 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
                             <div class="text-muted small">
-                                Mostrando página <strong class="text-dark" th:text="${currentPage}">1</strong> de <strong class="text-dark" th:text="${totalPages > 0 ? totalPages : 1}">1</strong>
+                                <span th:text="#{vendas.pag.mostrando}">Mostrando página</span> <strong class="text-dark" th:text="${currentPage}">1</strong> <span th:text="#{vendas.pag.de}">de</span> <strong class="text-dark" th:text="${totalPages > 0 ? totalPages : 1}">1</strong>
                             </div>
 
                             <nav th:if="${totalPages > 1}">
@@ -661,7 +661,7 @@
                             <i class="fas fa-arrow-left me-2 text-primary"></i> <span th:text="#{vendas.voltar_dashboard}">Voltar ao Dashboard</span>
                         </a>
                         <small class="text-muted">
-                            <i class="fas fa-check-shield text-success me-1"></i> Sistema certificado de acordo com as normas da Administração Geral Tributária (AGT).
+                            <i class="fas fa-check-shield text-success me-1"></i> <span th:text="#{vendas.agt.descricao}">Sistema certificado de acordo com as normas da Administração Geral Tributária (AGT).</span>
                         </small>
                     </div>
 
@@ -689,16 +689,16 @@
                     </div>
                     <div class="modal-body p-4">
                         <p class="text-muted small mb-3">
-                            Indique com precisão o motivo legal pelo qual deseja anular esta factura fiscal. Esta justificativa será gravada para auditoria fiscal.
+                            <span th:text="#{vendas.modal.anular.descricao}">Indique com precisão o motivo legal pelo qual deseja anular esta factura fiscal. Esta justificativa será gravada para auditoria fiscal.</span>
                         </p>
                         <div class="mb-3">
-                            <label class="form-label fw-bold small text-dark">Motivo da Anulação</label>
+                            <label class="form-label fw-bold small text-dark" th:text="#{vendas.modal.anular.motivo_lbl}">Motivo da Anulação</label>
                             <textarea name="motivo" class="form-control rounded-3" rows="4"
-                                placeholder="Ex: Erro nos itens facturados, Desistência formal do cliente..." required></textarea>
+                                th:placeholder="#{vendas.modal.anular.motivo_ph}" placeholder="Ex: Erro nos itens facturados, Desistência formal do cliente..." required></textarea>
                         </div>
                     </div>
                     <div class="modal-footer bg-light border-0 py-3 px-4">
-                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal" th:text="#{vendas.modal.anular.cancelar}">Cancelar</button>
                         <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold shadow-sm" th:text="#{vendas.modal.anular.confirmar}">
                             <i class="fas fa-ban me-1"></i> Confirmar Anulação
                         </button>
@@ -716,7 +716,7 @@
                             <div class="p-2 rounded-circle bg-white bg-opacity-20">
                                 <i class="fas fa-paper-plane"></i>
                             </div>
-                            <h5 class="modal-title fw-bold m-0" id="enviarEmailTitle">Enviar Documento por Email</h5>
+                            <h5 class="modal-title fw-bold m-0" id="enviarEmailTitle" th:text="#{vendas.modal.email.titulo}">Enviar Documento por Email</h5>
                         </div>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -727,15 +727,15 @@
                             <div class="input-group">
                                 <span class="input-group-text bg-light"><i class="fas fa-at text-muted"></i></span>
                                 <input type="email" id="enviarEmailAddress" class="form-control"
-                                    placeholder="cliente@empresa.com" required>
+                                    th:placeholder="#{vendas.modal.email.email_ph}" placeholder="cliente@empresa.com" required>
                             </div>
-                            <small class="text-muted mt-1 d-block">O documento será anexado automaticamente no formato PDF certificado.</small>
+                            <small class="text-muted mt-1 d-block" th:text="#{vendas.modal.email.nota}">O documento será anexado automaticamente no formato PDF certificado.</small>
                         </div>
                     </div>
                     <div class="modal-footer bg-light border-0 py-3 px-4">
-                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal" th:text="#{vendas.modal.anular.cancelar}">Cancelar</button>
                         <button type="button" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" id="btnConfirmarEmail" onclick="confirmarEnvioEmail()">
-                            <i class="fas fa-paper-plane me-1"></i> Enviar Agora
+                            <i class="fas fa-paper-plane me-1"></i> <span th:text="#{vendas.modal.email.enviar}">Enviar Agora</span>
                         </button>
                     </div>
                 </div>
@@ -753,7 +753,7 @@
                             <div class="p-2 rounded-circle bg-white bg-opacity-20">
                                 <i class="fas fa-hand-holding-usd"></i>
                             </div>
-                            <h5 class="modal-title fw-bold m-0">Registar Pagamento de Factura</h5>
+                            <h5 class="modal-title fw-bold m-0" th:text="#{vendas.modal.pag.titulo}">Registar Pagamento de Factura</h5>
                         </div>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -785,24 +785,24 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold small text-dark">Método de Pagamento</label>
+                            <label class="form-label fw-bold small text-dark" th:text="#{vendas.modal.pag.metodo}">Método de Pagamento</label>
                             <select name="metodoPagamento" class="form-select" required>
-                                <option value="MULTICAIXA" selected>Multicaixa (Cartão TPA)</option>
-                                <option value="NUMERARIO">Numerário (Dinheiro vivo)</option>
-                                <option value="TRANSFERENCIA">Transferência Bancária</option>
-                                <option value="DEPOSITO">Depósito Bancário</option>
+                                <option value="MULTICAIXA" selected th:text="#{vendas.modal.pag.multicaixa}">Multicaixa (Cartão TPA)</option>
+                                <option value="NUMERARIO" th:text="#{vendas.modal.pag.numerario}">Numerário (Dinheiro vivo)</option>
+                                <option value="TRANSFERENCIA" th:text="#{vendas.modal.pag.transferencia}">Transferência Bancária</option>
+                                <option value="DEPOSITO" th:text="#{vendas.modal.pag.deposito}">Depósito Bancário</option>
                             </select>
                         </div>
 
                         <div class="mb-3" id="campoDataVencimento">
-                            <label class="form-label fw-bold small text-dark">Data de Vencimento (Saldo Restante)</label>
+                            <label class="form-label fw-bold small text-dark" th:text="#{vendas.modal.pag.vencimento}">Data de Vencimento (Saldo Restante)</label>
                             <input type="date" name="dataVencimento" class="form-control">
                         </div>
                     </div>
                     <div class="modal-footer bg-light border-0 py-3 px-4">
-                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal" th:text="#{vendas.modal.anular.cancelar}">Cancelar</button>
                         <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm">
-                            <i class="fas fa-check-circle me-1"></i> Confirmar Pagamento
+                            <i class="fas fa-check-circle me-1"></i> <span th:text="#{vendas.modal.pag.confirmar}">Confirmar Pagamento</span>
                         </button>
                     </div>
                 </form>
@@ -818,7 +818,7 @@
                             <div class="p-2 rounded-circle bg-white bg-opacity-20 text-info">
                                 <i class="fas fa-shield-alt"></i>
                             </div>
-                            <h5 class="modal-title fw-bold m-0">Estado de Comunicação AGT</h5>
+                            <h5 class="modal-title fw-bold m-0" th:text="#{vendas.modal.agt.titulo}">Estado de Comunicação AGT</h5>
                         </div>
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -827,26 +827,26 @@
                             <div class="d-inline-flex p-3 rounded-circle bg-light mb-2">
                                 <i id="agtIcon" class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
                             </div>
-                            <h5 class="fw-bold text-dark mt-1" id="agtStatusText">Validada pela AGT</h5>
+                            <h5 class="fw-bold text-dark mt-1" id="agtStatusText" th:text="#{vendas.modal.agt.validada}">Validada pela AGT</h5>
                             <div id="agtComunicadaText" class="mt-1"></div>
                         </div>
                         <div class="table-responsive rounded-3 border">
                             <table class="table table-sm mb-0">
                                 <tbody>
                                     <tr>
-                                        <td class="fw-bold bg-light px-3 py-2 text-muted" style="width: 40%;">Nº Fatura</td>
+                                        <td class="fw-bold bg-light px-3 py-2 text-muted" style="width: 40%;" th:text="#{vendas.modal.agt.num_fatura}">Nº Fatura</td>
                                         <td id="agtNumeroFatura" class="px-3 py-2 fw-bold text-dark">-</td>
                                     </tr>
                                     <tr>
-                                        <td class="fw-bold bg-light px-3 py-2 text-muted">Código AGT</td>
+                                        <td class="fw-bold bg-light px-3 py-2 text-muted" th:text="#{vendas.modal.agt.codigo}">Código AGT</td>
                                         <td id="agtCodigo" class="px-3 py-2 font-monospace">-</td>
                                     </tr>
                                     <tr>
-                                        <td class="fw-bold bg-light px-3 py-2 text-muted">Assinatura / Hash</td>
+                                        <td class="fw-bold bg-light px-3 py-2 text-muted" th:text="#{vendas.modal.agt.assinatura}">Assinatura / Hash</td>
                                         <td id="agtHash" class="px-3 py-2 font-monospace small text-break">-</td>
                                     </tr>
                                     <tr>
-                                        <td class="fw-bold bg-light px-3 py-2 text-muted">Data de Emissão</td>
+                                        <td class="fw-bold bg-light px-3 py-2 text-muted" th:text="#{vendas.modal.agt.data_emissao}">Data de Emissão</td>
                                         <td id="agtDataEmissao" class="px-3 py-2">-</td>
                                     </tr>
                                 </tbody>
@@ -854,7 +854,7 @@
                         </div>
                     </div>
                     <div class="modal-footer bg-light border-0 py-3 px-4">
-                        <button type="button" class="btn btn-secondary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Fechar</button>
+                        <button type="button" class="btn btn-secondary rounded-pill px-4 fw-semibold" data-bs-dismiss="modal" th:text="#{vendas.modal.agt.fechar}">Fechar</button>
                     </div>
                 </div>
             </div>
@@ -867,11 +867,11 @@
                     <div class="modal-header bg-dark text-white py-3 px-4 border-0">
                         <div class="d-flex align-items-center gap-2">
                             <i class="fas fa-file-pdf text-danger fs-5"></i>
-                            <h5 class="modal-title fw-bold m-0">Pré-visualização do Documento</h5>
+                            <h5 class="modal-title fw-bold m-0" th:text="#{vendas.modal.preview.titulo}">Pré-visualização do Documento</h5>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <a id="btnDownloadPreview" href="#" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3">
-                                <i class="fas fa-download me-1"></i> Abrir em Nova Aba
+                                <i class="fas fa-download me-1"></i> <span th:text="#{vendas.modal.preview.abrir}">Abrir em Nova Aba</span>
                             </a>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
@@ -963,8 +963,15 @@
                     return res.json();
                 })
                 .then(data => {
-                    if (data.url) {
-                        window.open(data.url, '_blank');
+                    const targetUrl = data.downloadUrl || data.url;
+                    if (targetUrl) {
+                        const link = document.createElement('a');
+                        link.href = targetUrl;
+                        link.target = '_blank';
+                        link.rel = 'noopener';
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
                     } else {
                         alert('Arquivo PDF não encontrado.');
                     }

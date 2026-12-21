@@ -1,693 +1,898 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="menu :: head">
-    <!-- Chart.js & Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-</head>
-
-<style>
-    :root {
-        --primary-grad: linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #4338ca 70%, #0284c7 100%);
-        --success-grad: linear-gradient(135deg, #065f46 0%, #059669 50%, #10b981 100%);
-        --info-grad: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #38bdf8 100%);
-        --warning-grad: linear-gradient(135deg, #b45309 0%, #d97706 50%, #f59e0b 100%);
-        --danger-grad: linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #ef4444 100%);
-        --purple-grad: linear-gradient(135deg, #581c87 0%, #7c3aed 50%, #a855f7 100%);
-    }
-
-    * { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
-
-    .content-wrapper {
-        background-color: #f8fafc !important;
-    }
-
-    /* ── COCKPIT WELCOME HERO ─────────────────────────────────── */
-    .cockpit-hero {
-        background: var(--primary-grad);
-        border-radius: 24px;
-        padding: 2.2rem 2.4rem;
-        color: white;
-        margin-bottom: 1.8rem;
-        box-shadow: 0 20px 50px rgba(49, 46, 129, 0.35);
-        position: relative;
-        overflow: hidden;
-    }
-    .cockpit-hero::before {
-        content: ''; position: absolute;
-        top: -80px; right: -80px;
-        width: 320px; height: 320px;
-        background: radial-gradient(circle, rgba(14, 165, 233, 0.25) 0%, rgba(255,255,255,0) 70%);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-    .cockpit-hero::after {
-        content: ''; position: absolute;
-        bottom: -100px; left: -80px;
-        width: 280px; height: 280px;
-        background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, rgba(255,255,255,0) 70%);
-        border-radius: 50%;
-        pointer-events: none;
-    }
-    .cockpit-content { position: relative; z-index: 2; }
-
-    .live-pulse-badge {
-        display: inline-flex; align-items: center; gap: 8px;
-        background: rgba(255, 255, 255, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        backdrop-filter: blur(12px);
-        border-radius: 50px;
-        padding: 0.35rem 0.95rem;
-        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.8px;
-        text-transform: uppercase; color: #e0e7ff;
-    }
-    .pulse-dot-cyan {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: #38bdf8;
-        box-shadow: 0 0 10px #38bdf8;
-        animation: pulse-glow 2s infinite;
-    }
-    @keyframes pulse-glow {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.35); opacity: 0.6; }
-    }
-
-    .realtime-clock-box {
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 1.8rem; font-weight: 800; letter-spacing: 1px;
-        color: white; line-height: 1;
-    }
-
-    /* Quick Shortcuts Bar */
-    .quick-action-btn {
-        background: rgba(255, 255, 255, 0.15);
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        backdrop-filter: blur(10px);
-        color: white; border-radius: 14px;
-        padding: 0.55rem 1.15rem; font-size: 0.84rem; font-weight: 700;
-        display: inline-flex; align-items: center; gap: 8px;
-        text-decoration: none; transition: all 0.2s;
-    }
-    .quick-action-btn:hover {
-        background: rgba(255, 255, 255, 0.3); color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-    }
-    .btn-pos-special {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        border: 1px solid rgba(255, 255, 255, 0.4);
-        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-    }
-    .btn-pos-special:hover {
-        background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
-    }
-
-    /* ── KPI CARDS ──────────────────────────────────────────── */
-    .kpi-card {
-        background: white; border-radius: 20px; padding: 1.4rem 1.5rem;
-        border: 1px solid rgba(226, 232, 240, 0.85);
-        box-shadow: 0 6px 25px rgba(0, 0, 0, 0.04);
-        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-        cursor: pointer; height: 100%; position: relative; overflow: hidden;
-        display: flex; flex-direction: column; justify-content: space-between;
-    }
-    .kpi-card::before {
-        content: ''; position: absolute;
-        top: 0; left: 0; right: 0; height: 4px;
-        border-radius: 20px 20px 0 0;
-    }
-    .kpi-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.09);
-    }
-    .kpi-day::before      { background: var(--success-grad); }
-    .kpi-month::before    { background: var(--primary-grad); }
-    .kpi-profit::before   { background: var(--warning-grad); }
-    .kpi-invoices::before { background: var(--info-grad); }
-    .kpi-iva::before      { background: var(--purple-grad); }
-    .kpi-ticket::before   { background: linear-gradient(90deg, #06b6d4, #0284c7); }
-    .kpi-clients::before  { background: linear-gradient(90deg, #ec4899, #f43f5e); }
-    .kpi-stock::before    { background: var(--danger-grad); }
-
-    .kpi-icon-box {
-        width: 46px; height: 46px; border-radius: 14px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 1.3rem; color: white; flex-shrink: 0;
-    }
-    .kpi-day .kpi-icon-box      { background: var(--success-grad); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3); }
-    .kpi-month .kpi-icon-box    { background: var(--primary-grad); box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3); }
-    .kpi-profit .kpi-icon-box   { background: var(--warning-grad); box-shadow: 0 6px 16px rgba(245, 158, 11, 0.3); }
-    .kpi-invoices .kpi-icon-box { background: var(--info-grad);    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.3); }
-    .kpi-iva .kpi-icon-box      { background: var(--purple-grad);  box-shadow: 0 6px 16px rgba(139, 92, 246, 0.3); }
-    .kpi-ticket .kpi-icon-box   { background: linear-gradient(135deg, #06b6d4, #0284c7); box-shadow: 0 6px 16px rgba(6, 182, 212, 0.3); }
-    .kpi-clients .kpi-icon-box  { background: linear-gradient(135deg, #ec4899, #f43f5e); box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3); }
-    .kpi-stock .kpi-icon-box    { background: var(--danger-grad);  box-shadow: 0 6px 16px rgba(239, 68, 68, 0.3); }
-
-    .kpi-label {
-        font-size: 0.73rem; font-weight: 800; text-transform: uppercase;
-        letter-spacing: 0.8px; color: #94a3b8; margin-bottom: 0.2rem;
-    }
-    .kpi-val {
-        font-size: 1.38rem; font-weight: 800; color: #0f172a;
-        letter-spacing: -0.5px;
-    }
-    .kpi-footer-tag {
-        font-size: 0.74rem; font-weight: 700;
-        display: flex; align-items: center; justify-content: space-between;
-        margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid #f1f5f9;
-    }
-
-    /* ── PANELS & CHARTS ────────────────────────────────────── */
-    .dashboard-panel {
-        background: white; border-radius: 22px;
-        border: 1px solid rgba(226, 232, 240, 0.85);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.04);
-        overflow: hidden; margin-bottom: 1.5rem;
-    }
-    .panel-head {
-        padding: 1.35rem 1.8rem;
-        border-bottom: 1px solid #f1f5f9;
-        display: flex; align-items: center; justify-content: space-between;
-        flex-wrap: wrap; gap: 0.8rem;
-    }
-    .panel-head h5 {
-        font-size: 1.05rem; font-weight: 800; color: #0f172a; margin: 0;
-        display: flex; align-items: center; gap: 8px;
-    }
-    .panel-subtitle { font-size: 0.78rem; color: #94a3b8; margin: 0; }
-
-    .chart-box-large {
-        padding: 1.5rem 1.8rem; position: relative; height: 320px;
-    }
-    .chart-box-medium {
-        padding: 1.2rem 1.5rem; position: relative; height: 260px;
-    }
-
-    /* ── TOP PRODUCTS LIST ──────────────────────────────────── */
-    .top-prod-row {
-        padding: 0.85rem 1.4rem;
-        border-bottom: 1px solid #f8fafc;
-        display: flex; align-items: center; justify-content: space-between;
-        transition: background 0.2s;
-    }
-    .top-prod-row:hover { background: #f8fafc; }
-    .top-prod-row:last-child { border-bottom: none; }
-    .rank-badge {
-        width: 28px; height: 28px; border-radius: 8px;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 0.76rem; font-weight: 800; flex-shrink: 0;
-    }
-    .rank-gold   { background: #fef3c7; color: #b45309; }
-    .rank-silver { background: #e2e8f0; color: #475569; }
-    .rank-bronze { background: #ffedd5; color: #c2410c; }
-    .rank-norm   { background: #f1f5f9; color: #94a3b8; }
-
-    /* ── LIVE CAIXA COCKPIT ─────────────────────────────────── */
-    .caixa-cockpit-bar {
-        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-        border-radius: 20px; overflow: hidden;
-        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.15);
-        margin-bottom: 1.8rem;
-    }
-    .caixa-cockpit-head {
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        display: flex; align-items: center; justify-content: space-between;
-        flex-wrap: wrap; gap: 0.8rem;
-    }
-    .blink-dot-green {
-        width: 10px; height: 10px; border-radius: 50%;
-        background: #22c55e;
-        box-shadow: 0 0 12px #22c55e;
-        animation: pulse-green 1.5s infinite;
-    }
-    @keyframes pulse-green {
-        0%, 100% { transform: scale(1); opacity: 1; }
-        50% { transform: scale(1.4); opacity: 0.5; }
-    }
-
-    /* ── DARK MODE ──────────────────────────────────────────── */
-    .dark-mode .content-wrapper   { background-color: #0b0f19 !important; }
-    .dark-mode .kpi-card,
-    .dark-mode .dashboard-panel   { background: #1e293b; border-color: #334155; }
-    .dark-mode .kpi-val           { color: #f8fafc; }
-    .dark-mode .kpi-footer-tag    { border-color: #334155; color: #94a3b8; }
-    .dark-mode .panel-head        { border-color: #334155; }
-    .dark-mode .panel-head h5     { color: #f8fafc; }
-    .dark-mode .top-prod-row      { border-color: #334155; }
-    .dark-mode .top-prod-row:hover { background: #0f172a; }
-
-    /* ── ANIMATIONS ─────────────────────────────────────────── */
-    @keyframes fadeInUp {
-        from { opacity: 0; transform: translateY(22px); }
-        to   { opacity: 1; transform: translateY(0); }
-    }
-    .fade-up { animation: fadeInUp 0.5s ease forwards; }
-    .del-1 { animation-delay: 0.08s; opacity: 0; }
-    .del-2 { animation-delay: 0.16s; opacity: 0; }
-    .del-3 { animation-delay: 0.24s; opacity: 0; }
-    .del-4 { animation-delay: 0.32s; opacity: 0; }
-</style>
+<head th:replace="menu :: head"></head>
 
 <body class="hold-transition sidebar-mini layout-fixed" th:classappend="${globalTema == 'dark' ? 'dark-mode' : ''}">
+    <style>
+        :root {
+            --dash-indigo: #4338ca;
+            --dash-indigo-soft: rgba(67, 56, 202, 0.10);
+            --dash-emerald: #059669;
+            --dash-emerald-soft: rgba(5, 150, 105, 0.10);
+            --dash-amber: #d97706;
+            --dash-amber-soft: rgba(217, 119, 6, 0.11);
+            --dash-sky: #0284c7;
+            --dash-sky-soft: rgba(2, 132, 199, 0.10);
+            --dash-rose: #dc2626;
+            --dash-rose-soft: rgba(220, 38, 38, 0.10);
+            --dash-purple: #7c3aed;
+            --dash-purple-soft: rgba(124, 58, 237, 0.10);
+            --dash-cyan: #0891b2;
+            --dash-cyan-soft: rgba(8, 145, 178, 0.10);
+            --dash-border: #e2e8f0;
+            --dash-surface: #ffffff;
+            --dash-bg: #f4f6fb;
+            --dash-text: #0f172a;
+            --dash-muted: #64748b;
+        }
+
+        .content-wrapper {
+            background-color: var(--dash-bg) !important;
+        }
+
+        /* ── 1. HEADER EXECUTIVO COMPACTO ──────────────────────────── */
+        .dash-hero {
+            background: linear-gradient(125deg, #1e1b4b 0%, #312e81 55%, #0f4c81 100%);
+            border-radius: 18px;
+            padding: 1.45rem 1.75rem;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 28px rgba(30, 27, 75, 0.22);
+            position: relative;
+            overflow: hidden;
+        }
+        .dash-hero::after {
+            content: '';
+            position: absolute;
+            top: -70px; right: -50px;
+            width: 240px; height: 240px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .dash-hero-inner {
+            position: relative;
+            z-index: 2;
+        }
+        .dash-pill-live {
+            display: inline-flex; align-items: center; gap: 7px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 0.28rem 0.78rem;
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.6px;
+            text-transform: uppercase; color: #e0e7ff;
+        }
+        .dash-pill-company {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(15, 23, 42, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 999px;
+            padding: 0.28rem 0.78rem;
+            font-size: 0.73rem; font-weight: 600; color: #f8fafc;
+        }
+        .dash-dot-live {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #38bdf8;
+            box-shadow: 0 0 8px #38bdf8;
+            animation: dashPulse 2s infinite;
+        }
+        @keyframes dashPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.55; }
+        }
+        .dash-greeting {
+            font-size: 1.55rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin: 0.45rem 0 0.2rem;
+            color: #ffffff;
+        }
+        .dash-subtitle {
+            font-size: 0.88rem;
+            color: rgba(226, 232, 240, 0.85);
+            margin: 0;
+        }
+        .dash-clock-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 0.45rem 0.9rem;
+        }
+        .dash-clock {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+        }
+        .dash-date {
+            font-size: 0.76rem;
+            color: rgba(226, 232, 240, 0.85);
+            font-weight: 600;
+        }
+
+        /* Quick Actions */
+        .dash-btn-pos {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            color: #ffffff;
+            border-radius: 11px;
+            padding: 0.5rem 1.05rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            display: inline-flex; align-items: center; gap: 7px;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+            transition: transform 0.18s ease, filter 0.18s ease;
+        }
+        .dash-btn-pos:hover { color: #ffffff; filter: brightness(1.08); transform: translateY(-1px); }
+
+        .dash-btn-ghost {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            border-radius: 11px;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-flex; align-items: center; gap: 6px;
+            text-decoration: none;
+            transition: background 0.18s ease, transform 0.18s ease;
+        }
+        .dash-btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.24);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* ── 2. SECTION HEADERS ────────────────────────────────────── */
+        .dash-section-label {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.9px;
+            color: var(--dash-muted);
+            margin-bottom: 0.65rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dash-section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--dash-border);
+        }
+
+        /* ── 3. TIER 1: PRIMARY KPI CARDS ──────────────────────────── */
+        .kpi-primary-card {
+            background: var(--dash-surface);
+            border: 1px solid var(--dash-border);
+            border-radius: 14px;
+            padding: 0.72rem 1.05rem;
+            height: 100%;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-left-width: 4px;
+        }
+        .kpi-primary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 22px rgba(15, 23, 42, 0.07);
+        }
+        .kpi-primary-card .kpi-icon-soft {
+            width: 32px; height: 32px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+        }
+        .kpi-accent-emerald { border-left-color: var(--dash-emerald); }
+        .kpi-accent-indigo  { border-left-color: var(--dash-indigo); }
+        .kpi-accent-amber   { border-left-color: var(--dash-amber); }
+        .kpi-accent-sky     { border-left-color: var(--dash-sky); }
+
+        .kpi-icon-soft {
+            width: 40px; height: 40px;
+            border-radius: 11px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.05rem;
+            flex-shrink: 0;
+        }
+        .icon-emerald { background: var(--dash-emerald-soft); color: var(--dash-emerald); }
+        .icon-indigo  { background: var(--dash-indigo-soft);  color: var(--dash-indigo); }
+        .icon-amber   { background: var(--dash-amber-soft);   color: var(--dash-amber); }
+        .icon-sky     { background: var(--dash-sky-soft);     color: var(--dash-sky); }
+        .icon-purple  { background: var(--dash-purple-soft);  color: var(--dash-purple); }
+        .icon-cyan    { background: var(--dash-cyan-soft);    color: var(--dash-cyan); }
+        .icon-rose    { background: var(--dash-rose-soft);    color: var(--dash-rose); }
+
+        .kpi-title-sm {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--dash-muted);
+        }
+        .kpi-amount-lg {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--dash-text);
+            letter-spacing: -0.35px;
+            margin: 0.12rem 0 0.38rem;
+            line-height: 1.15;
+        }
+        .kpi-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 0.38rem;
+            border-top: 1px solid #f1f5f9;
+            font-size: 0.71rem;
+            font-weight: 600;
+        }
+
+        /* ── 4. TIER 2: COMPACT OPERATIONAL STRIPS ─────────────────── */
+        .kpi-compact-card {
+            background: var(--dash-surface);
+            border: 1px solid var(--dash-border);
+            border-radius: 14px;
+            padding: 0.95rem 1.15rem;
+            height: 100%;
+            cursor: pointer;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .kpi-compact-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.07);
+        }
+        .kpi-compact-card.stock-alert-active {
+            border-color: rgba(220, 38, 38, 0.35);
+            background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+        }
+        .kpi-compact-val {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--dash-text);
+            line-height: 1.2;
+        }
+        .kpi-compact-sub {
+            font-size: 0.72rem;
+            color: var(--dash-muted);
+            font-weight: 600;
+        }
+
+        /* ── 5. SOFT BADGES (NO BROKEN BOOTSTRAP OPACITY) ───────────── */
+        .soft-badge {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 0.22rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.71rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .soft-badge-success { background: #dcfce7; color: #166534; }
+        .soft-badge-danger  { background: #fee2e2; color: #991b1b; }
+        .soft-badge-info    { background: #e0f2fe; color: #075985; }
+        .soft-badge-amber   { background: #fef3c7; color: #92400e; }
+        .soft-badge-neutral { background: #f1f5f9; color: #475569; }
+
+        /* ── 6. LIVE CAIXAS PANEL ──────────────────────────────────── */
+        .caixa-live-card {
+            background: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+        }
+        .caixa-live-head {
+            padding: 0.9rem 1.35rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 0.8rem;
+        }
+        .blink-dot-green {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 10px #22c55e;
+            animation: dashPulse 1.5s infinite;
+        }
+
+        /* ── 7. ANALYTICS PANELS ───────────────────────────────────── */
+        .dash-panel {
+            background: var(--dash-surface);
+            border: 1px solid var(--dash-border);
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .dash-panel-head {
+            padding: 1.05rem 1.35rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 0.65rem;
+        }
+        .dash-panel-head h5 {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: var(--dash-text);
+            margin: 0;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .dash-panel-sub {
+            font-size: 0.75rem;
+            color: var(--dash-muted);
+            margin: 0.12rem 0 0;
+        }
+        .chart-wrap-main {
+            padding: 1.1rem 1.35rem;
+            position: relative;
+            height: 295px;
+        }
+        .chart-wrap-doughnut {
+            padding: 1rem 1.2rem 0.5rem;
+            position: relative;
+            height: 185px;
+        }
+        .chart-wrap-hours {
+            padding: 1.1rem 1.35rem;
+            position: relative;
+            height: 265px;
+        }
+
+        /* Payment breakdown list */
+        .pay-legend-list {
+            padding: 0.65rem 1.25rem 1.1rem;
+            border-top: 1px solid #f1f5f9;
+        }
+        .pay-legend-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0.36rem 0;
+            font-size: 0.78rem;
+        }
+        .pay-color-dot {
+            width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0;
+        }
+
+        /* Top products ranked list */
+        .top-prod-item {
+            padding: 0.72rem 1.3rem;
+            border-bottom: 1px solid #f8fafc;
+            transition: background 0.15s ease;
+        }
+        .top-prod-item:hover { background: #f8fafc; }
+        .top-prod-item:last-child { border-bottom: none; }
+        .rank-pill {
+            width: 24px; height: 24px; border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.72rem; font-weight: 800; flex-shrink: 0;
+        }
+        .rank-1 { background: #fef3c7; color: #b45309; }
+        .rank-2 { background: #e2e8f0; color: #334155; }
+        .rank-3 { background: #ffedd5; color: #c2410c; }
+        .rank-n { background: #f1f5f9; color: #64748b; }
+        .prod-bar-track {
+            height: 5px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 0.38rem;
+        }
+        .prod-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4338ca, #0ea5e9);
+            border-radius: 999px;
+        }
+
+        /* ── 8. DARK MODE ──────────────────────────────────────────── */
+        .dark-mode .content-wrapper { background-color: #0b0f19 !important; }
+        .dark-mode .kpi-primary-card,
+        .dark-mode .kpi-compact-card,
+        .dark-mode .dash-panel {
+            background: #161f30;
+            border-color: #263248;
+        }
+        .dark-mode .kpi-compact-card.stock-alert-active {
+            background: linear-gradient(135deg, #161f30 0%, #2d161b 100%);
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        .dark-mode .kpi-amount-lg,
+        .dark-mode .kpi-compact-val,
+        .dark-mode .dash-panel-head h5 { color: #f8fafc; }
+        .dark-mode .kpi-meta-row,
+        .dark-mode .dash-panel-head,
+        .dark-mode .pay-legend-list,
+        .dark-mode .top-prod-item { border-color: #263248; }
+        .dark-mode .top-prod-item:hover { background: #1d283d; }
+        .dark-mode .dash-section-label::after { background: #263248; }
+        .dark-mode .prod-bar-track { background: #263248; }
+        .dark-mode .soft-badge-neutral { background: #263248; color: #cbd5e1; }
+    </style>
+
     <div class="wrapper">
         <nav th:replace="menu :: topbar"></nav>
         <aside th:replace="menu :: sidebar"></aside>
 
         <main class="content-wrapper">
-            <div class="container-fluid px-3 px-md-4 pt-4 pb-5" style="max-width: 1540px; margin: auto;">
-                
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <!-- 1. COCKPIT HERO: SAUDAÇÃO, RELÓGIO & ATALHOS RÁPIDOS            -->
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <div class="cockpit-hero fade-up">
-                    <div class="cockpit-content d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-4">
-                        
-                        <!-- Left: Greeting & Date -->
+            <div class="container-fluid px-3 px-md-4 pt-3 pb-5" style="max-width: 1520px; margin: auto;">
+
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- 1. CABEÇALHO EXECUTIVO                                     -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div class="dash-hero">
+                    <div class="dash-hero-inner d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
                         <div>
-                            <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-                                <span class="live-pulse-badge">
-                                    <span class="pulse-dot-cyan"></span> Central de Operações
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="dash-pill-live">
+                                    <span class="dash-dot-live"></span>
+                                    <span th:text="#{dashboard.central_operacoes}">Central de Operações</span>
                                 </span>
-                                <span class="badge bg-white bg-opacity-20 text-white rounded-pill px-3 py-1" style="font-size:0.75rem; font-weight:700;">
-                                    <i class="fas fa-building me-1 text-info"></i>
+                                <span class="dash-pill-company">
+                                    <i class="fas fa-building text-info"></i>
                                     <span th:text="${globalSistemaNome != null ? globalSistemaNome : 'Kwanza ERP'}">Kwanza ERP</span>
                                 </span>
                             </div>
 
-                            <h1 class="display-6 fw-bold mb-1" style="letter-spacing:-0.5px;">
-                                <span id="dynamicGreeting">Olá</span>, 
-                                <span th:text="${usuario_NOME != null ? usuario_NOME : #messages.msg('dashboard.utilizador')}">Utilizador</span>! 👋
+                            <h1 class="dash-greeting">
+                                <span id="dynamicGreeting" th:text="#{dashboard.ola}">Olá</span>,
+                                <span th:text="${usuario_NOME != null ? usuario_NOME : #messages.msg('dashboard.utilizador')}">Utilizador</span>
                             </h1>
-                            <p class="mb-0 opacity-75" style="font-size: 0.94rem;" th:text="#{dashboard.subtitulo}">
-                                Aqui está a visão consolidada em tempo real da performance do seu negócio.
+                            <p class="dash-subtitle" th:text="#{dashboard.subtitulo}">
+                                Aqui está o que está a acontecer no seu negócio hoje.
                             </p>
                         </div>
 
-                        <!-- Right: Clock & Quick Action Buttons -->
-                        <div class="d-flex flex-column align-items-lg-end gap-3 w-100 w-lg-auto">
-                            
-                            <!-- Realtime Clock -->
-                            <div class="text-lg-end">
-                                <div class="realtime-clock-box" id="cockpitClock">--:--:--</div>
-                                <small class="text-white opacity-75 fw-bold" id="cockpitDate" style="font-size:0.82rem;">--</small>
+                        <div class="d-flex flex-column align-items-lg-end gap-2 w-100 w-lg-auto">
+                            <div class="dash-clock-wrap">
+                                <i class="far fa-clock text-info"></i>
+                                <span class="dash-clock" id="cockpitClock">--:--:--</span>
+                                <span style="opacity:0.35;">|</span>
+                                <span class="dash-date" id="cockpitDate">--</span>
                             </div>
 
-                            <!-- Quick Action Bar -->
                             <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <a th:href="@{/pos}" class="quick-action-btn btn-pos-special" title="Terminal POS [F1]">
-                                    <i class="fas fa-cash-register"></i> Ponto de Venda [F1]
+                                <a th:href="@{/pos}" class="dash-btn-pos">
+                                    <i class="fas fa-cash-register"></i>
+                                    <span th:text="#{dashboard.atalho_pos}">Ponto de Venda [F1]</span>
                                 </a>
-                                <a th:href="@{/historico-vendas}" class="quick-action-btn" title="Histórico de Facturas">
-                                    <i class="fas fa-file-invoice"></i> Facturas
+                                <a th:href="@{/historico-vendas}" class="dash-btn-ghost">
+                                    <i class="fas fa-file-invoice"></i>
+                                    <span th:text="#{dashboard.atalho_facturas}">Facturas</span>
                                 </a>
-                                <a th:href="@{/cadastroProduto}" class="quick-action-btn" title="Novo Produto">
-                                    <i class="fas fa-plus-circle"></i> Novo Artigo
+                                <a th:href="@{/cadastroProduto}" class="dash-btn-ghost">
+                                    <i class="fas fa-plus-circle"></i>
+                                    <span th:text="#{dashboard.atalho_novo_artigo}">Novo Artigo</span>
                                 </a>
-                                <a th:href="@{/dashboard/estatisticas}" class="quick-action-btn" title="Relatórios e Estatísticas">
-                                    <i class="fas fa-chart-pie"></i> Relatórios
+                                <a th:href="@{/dashboard/estatisticas}" class="dash-btn-ghost">
+                                    <i class="fas fa-chart-pie"></i>
+                                    <span th:text="#{dashboard.atalho_relatorios}">Relatórios</span>
                                 </a>
                             </div>
-
                         </div>
-
                     </div>
                 </div>
 
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <!-- ALERTA: PROIBIÇÃO OU SETUP PENDENTE (SE APLICÁVEL)             -->
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <div th:if="${param.error != null}" class="alert alert-danger border-0 shadow-sm rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between" role="alert" style="background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-left: 6px solid #ef4444 !important;">
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- ALERTAS DE ACESSO / CONFIGURAÇÃO PENDENTE                  -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div th:if="${param.error != null}" class="alert alert-danger border-0 shadow-sm rounded-4 p-3 mb-4 d-flex align-items-center justify-content-between" role="alert" style="background: #fef2f2; border-left: 5px solid #ef4444 !important;">
                     <div class="d-flex align-items-center gap-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center bg-white text-danger" style="width: 45px; height: 45px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 1.25rem;">
-                            <i class="fas fa-ban"></i>
-                        </div>
+                        <div class="kpi-icon-soft icon-rose"><i class="fas fa-ban"></i></div>
                         <div>
                             <h6 class="fw-bold text-danger mb-1" th:text="#{dashboard.proibicao_titulo}">Proibição de Acesso à Página</h6>
-                            <p class="mb-0 text-muted small" th:text="#{dashboard.proibicao_desc}">Não possui permissão para aceder a essa funcionalidade ou endpoint. O seu acesso foi bloqueado por motivos de segurança.</p>
+                            <p class="mb-0 text-muted small" th:text="#{dashboard.proibicao_desc}">Não possui permissão para aceder a essa funcionalidade ou endpoint.</p>
                         </div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
 
-                <div th:if="${!globalSetupCompleto}" class="card border-0 mb-4 rounded-4" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-left: 6px solid #d97706 !important; box-shadow: 0 4px 20px rgba(217, 119, 6, 0.08);">
-                    <div class="card-body p-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div th:if="${!globalSetupCompleto}" class="card border-0 mb-4 rounded-4" style="background: #fffbeb; border-left: 5px solid #d97706 !important; box-shadow: 0 4px 16px rgba(217, 119, 6, 0.08);">
+                    <div class="card-body p-3 px-4 d-flex align-items-center justify-content-between flex-wrap gap-3">
                         <div class="d-flex align-items-center gap-3">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center bg-white text-warning" style="width: 55px; height: 55px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); font-size: 1.5rem;">
-                                <i class="fas fa-magic"></i>
-                            </div>
+                            <div class="kpi-icon-soft icon-amber"><i class="fas fa-magic"></i></div>
                             <div>
-                                <h5 class="fw-bold text-dark mb-1" th:text="#{dashboard.setup_pendente_titulo}">Configurações Iniciais Pendentes</h5>
-                                <p class="mb-0 text-muted small" th:text="#{dashboard.setup_pendente_desc}">Antes de começar a vender ou facturar, configure os dados da empresa, regime fiscal, séries, impostos e integração AGT.</p>
+                                <h6 class="fw-bold text-dark mb-1" th:text="#{dashboard.setup_pendente_titulo}">Configurações Iniciais Pendentes</h6>
+                                <p class="mb-0 text-muted small" th:text="#{dashboard.setup_pendente_desc}">Configure os dados da empresa, regime fiscal, séries, impostos e integração AGT.</p>
                             </div>
                         </div>
-                        <a th:href="@{/configuracoes/setup-wizard}" class="btn btn-warning fw-bold px-4 py-2 rounded-pill text-dark shadow-sm">
+                        <a th:href="@{/configuracoes/setup-wizard}" class="btn btn-warning fw-bold px-4 py-2 rounded-pill text-dark shadow-sm btn-sm">
                             <i class="fas fa-arrow-right me-1"></i> <span th:text="#{dashboard.iniciar_assistente}">Iniciar Assistente</span>
                         </a>
                     </div>
                 </div>
 
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <!-- 2. GRID EXECUTIVO DE 8 KPI CARDS COM ANIMAÇÕES & LINKS DIRETOS  -->
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <div class="row g-3 mb-4">
-                    
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- 2. RESUMO FINANCEIRO & FISCAL (4 KPIs PRINCIPAIS)           -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div class="dash-section-label">
+                    <i class="fas fa-coins text-primary"></i>
+                    <span th:text="#{dashboard.sec.resumo_financeiro}">Resumo Financeiro &amp; Fiscal</span>
+                </div>
+
+                <div class="row g-3 mb-3">
                     <!-- 1. Vendas Hoje -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-1">
-                        <div class="kpi-card kpi-day" onclick="location.href='/dashboard/vendas-dia'">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-primary-card kpi-accent-emerald" onclick="location.href='/dashboard/vendas-dia'">
                             <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label" th:text="#{dashboard.vendas_hoje}">Vendas Hoje</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-shopping-cart"></i></div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="kpi-title-sm" th:text="#{dashboard.vendas_hoje}">Vendas Hoje</span>
+                                    <div class="kpi-icon-soft icon-emerald"><i class="fas fa-shopping-bag"></i></div>
                                 </div>
-                                <div class="kpi-val" id="dashKpiVendasHoje">— Kz</div>
+                                <div class="kpi-amount-lg"
+                                     th:text="${#numbers.formatDecimal(vendasHoje != null ? vendasHoje : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-success fw-bold">
-                                    <i class="fas fa-arrow-up-right-from-square me-1"></i> Ver Hoje
+                            <div class="kpi-meta-row">
+                                <span class="text-success">
+                                    <i class="fas fa-arrow-right me-1"></i> <span th:text="#{dashboard.ver_hoje}">Ver Hoje</span>
                                 </span>
-                                <span th:if="${variacaoDia != null}" 
-                                      th:class="${variacaoDia >= 0 ? 'badge bg-success bg-opacity-10 text-success' : 'badge bg-danger bg-opacity-10 text-danger'}" 
-                                      th:text="${(variacaoDia >= 0 ? '+' : '') + #numbers.formatDecimal(variacaoDia, 1, 'POINT', 1, 'COMMA') + '%'}">+0%</span>
+                                <span th:if="${variacaoDia != null}"
+                                      class="soft-badge"
+                                      th:classappend="${variacaoDia >= 0 ? 'soft-badge-success' : 'soft-badge-danger'}"
+                                      th:text="${(variacaoDia >= 0 ? '+' : '') + #numbers.formatDecimal(variacaoDia, 1, 'POINT', 1, 'COMMA') + '%'}">+0,0%</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 2. Vendas Mês -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-2">
-                        <div class="kpi-card kpi-month" onclick="location.href='/dashboard/receita-mensal'">
+                    <!-- 2. Vendas do Mês -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-primary-card kpi-accent-indigo" onclick="location.href='/dashboard/receita-mensal'">
                             <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label" th:text="#{dashboard.vendas_mes}">Vendas Mês</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-chart-line"></i></div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="kpi-title-sm" th:text="#{dashboard.vendas_mes}">Vendas Mês</span>
+                                    <div class="kpi-icon-soft icon-indigo"><i class="fas fa-chart-line"></i></div>
                                 </div>
-                                <div class="kpi-val" id="dashKpiVendasMes">— Kz</div>
+                                <div class="kpi-amount-lg"
+                                     th:text="${#numbers.formatDecimal(vendasMes != null ? vendasMes : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-primary fw-bold">
-                                    <i class="fas fa-calendar-check me-1"></i> Painel Mensal
+                            <div class="kpi-meta-row">
+                                <span class="text-primary">
+                                    <i class="fas fa-calendar-check me-1"></i> <span th:text="#{dashboard.painel_mensal}">Painel Mensal</span>
                                 </span>
-                                <span th:if="${variacaoMes != null}" 
-                                      th:class="${variacaoMes >= 0 ? 'badge bg-success bg-opacity-10 text-success' : 'badge bg-danger bg-opacity-10 text-danger'}" 
-                                      th:text="${(variacaoMes >= 0 ? '+' : '') + #numbers.formatDecimal(variacaoMes, 1, 'POINT', 1, 'COMMA') + '%'}">+0%</span>
+                                <span th:if="${variacaoMes != null}"
+                                      class="soft-badge"
+                                      th:classappend="${variacaoMes >= 0 ? 'soft-badge-success' : 'soft-badge-danger'}"
+                                      th:text="${(variacaoMes >= 0 ? '+' : '') + #numbers.formatDecimal(variacaoMes, 1, 'POINT', 1, 'COMMA') + '%'}">+0,0%</span>
                             </div>
                         </div>
                     </div>
 
                     <!-- 3. Lucro Líquido -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-3">
-                        <div class="kpi-card kpi-profit" onclick="location.href='/dashboard/lucro-liquido-mensal'">
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-primary-card kpi-accent-amber" onclick="location.href='/dashboard/lucro-liquido-mensal'">
                             <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label" th:text="#{dashboard.lucro_liquido}">Lucro Líquido</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-hand-holding-dollar"></i></div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="kpi-title-sm" th:text="#{dashboard.lucro_liquido}">Lucro Líquido</span>
+                                    <div class="kpi-icon-soft icon-amber"><i class="fas fa-wallet"></i></div>
                                 </div>
-                                <div class="kpi-val" id="dashKpiLucro">— Kz</div>
+                                <div class="kpi-amount-lg"
+                                     th:text="${#numbers.formatDecimal(lucroLiquidoMensal != null ? lucroLiquidoMensal : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-warning fw-bold">
-                                    <i class="fas fa-file-invoice-dollar me-1"></i> Demonstração DRE
+                            <div class="kpi-meta-row">
+                                <span class="text-warning">
+                                    <i class="fas fa-file-invoice-dollar me-1"></i> <span th:text="#{dashboard.demonstracao_dre}">Demonstração DRE</span>
                                 </span>
-                                <span class="badge" th:classappend="${lucroLiquidoMensal != null && lucroLiquidoMensal >= 0 ? 'bg-success text-white' : 'bg-danger text-white'}" 
-                                      th:text="${lucroLiquidoMensal != null && lucroLiquidoMensal >= 0 ? 'Rentável' : 'Atenção'}">Rentável</span>
+                                <span class="soft-badge"
+                                      th:classappend="${lucroLiquidoMensal != null and lucroLiquidoMensal >= 0 ? 'soft-badge-success' : 'soft-badge-danger'}"
+                                      th:text="${lucroLiquidoMensal != null and lucroLiquidoMensal >= 0 ? #messages.msg('dashboard.rentavel') : #messages.msg('dashboard.atencao')}">Rentável</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 4. Facturas -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-4">
-                        <div class="kpi-card kpi-invoices" onclick="location.href='/historico-vendas'">
+                    <!-- 4. Facturas Emitidas -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-primary-card kpi-accent-sky" onclick="location.href='/historico-vendas'">
                             <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label" th:text="#{dashboard.facturas}">Facturas Emitidas</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-file-invoice"></i></div>
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="kpi-title-sm" th:text="#{dashboard.facturas}">Facturas</span>
+                                    <div class="kpi-icon-soft icon-sky"><i class="fas fa-file-invoice"></i></div>
                                 </div>
-                                <div class="kpi-val" id="dashKpiFacturas">—</div>
+                                <div class="kpi-amount-lg" th:text="${totalFacturas != null ? totalFacturas : 0}">0</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-info fw-bold">
-                                    <i class="fas fa-receipt me-1"></i> Histórico Fiscal
+                            <div class="kpi-meta-row">
+                                <span class="text-info">
+                                    <i class="fas fa-receipt me-1"></i> <span th:text="#{dashboard.historico_fiscal}">Histórico Fiscal</span>
                                 </span>
-                                <span class="badge bg-info bg-opacity-10 text-info fw-bold">AGT Validado</span>
+                                <span class="soft-badge soft-badge-info" th:text="#{dashboard.agt_validado}">AGT Validado</span>
                             </div>
                         </div>
                     </div>
+                </div>
 
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- 3. INDICADORES OPERACIONAIS (4 CARTÕES COMPACTOS)          -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div class="dash-section-label">
+                    <i class="fas fa-sliders-h text-secondary"></i>
+                    <span th:text="#{dashboard.sec.indicadores_operacionais}">Indicadores Operacionais</span>
+                </div>
+
+                <div class="row g-3 mb-4">
                     <!-- 5. IVA Liquidado -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-1">
-                        <div class="kpi-card kpi-iva" onclick="location.href='/dashboard/receita-mensal'">
-                            <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label">IVA Liquidado</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-percent"></i></div>
-                                </div>
-                                <div class="kpi-val" id="dashKpiIva">— Kz</div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-compact-card" onclick="location.href='/dashboard/receita-mensal'">
+                            <div class="kpi-icon-soft icon-purple"><i class="fas fa-percent"></i></div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="kpi-compact-sub" th:text="#{dashboard.iva}">IVA</div>
+                                <div class="kpi-compact-val text-truncate"
+                                     th:text="${#numbers.formatDecimal(totalIva != null ? totalIva : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-secondary fw-bold">Imposto Fiscal AGT</span>
-                                <span class="badge bg-light text-muted">Retenção</span>
-                            </div>
+                            <span class="soft-badge soft-badge-neutral" th:text="#{dashboard.retencao}">Retenção</span>
                         </div>
                     </div>
 
                     <!-- 6. Ticket Médio -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-2">
-                        <div class="kpi-card kpi-ticket" onclick="location.href='/dashboard/receita-mensal'">
-                            <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label">Ticket Médio</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-calculator"></i></div>
-                                </div>
-                                <div class="kpi-val" id="dashKpiTicket">— Kz</div>
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-compact-card" onclick="location.href='/dashboard/receita-mensal'">
+                            <div class="kpi-icon-soft icon-cyan"><i class="fas fa-calculator"></i></div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="kpi-compact-sub" th:text="#{dashboard.ticket_medio}">Ticket Médio</div>
+                                <div class="kpi-compact-val text-truncate"
+                                     th:text="${#numbers.formatDecimal(ticketMedioMes != null ? ticketMedioMes : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-secondary fw-bold">Média por Fatura</span>
-                                <span class="badge bg-cyan bg-opacity-10 text-cyan fw-bold">Eficiência</span>
-                            </div>
+                            <span class="soft-badge soft-badge-info" th:text="#{dashboard.eficiencia}">Eficiência</span>
                         </div>
                     </div>
 
-                    <!-- 7. Base de Clientes -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-3">
-                        <div class="kpi-card kpi-clients" onclick="location.href='/clientes/listar'">
-                            <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label" th:text="#{dashboard.clientes}">Clientes Ativos</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-users"></i></div>
-                                </div>
-                                <div class="kpi-val" id="dashKpiClientes">—</div>
+                    <!-- 7. Clientes Ativos -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-compact-card" onclick="location.href='/clientes/listar'">
+                            <div class="kpi-icon-soft icon-sky"><i class="fas fa-users"></i></div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="kpi-compact-sub" th:text="#{dashboard.clientes}">Clientes</div>
+                                <div class="kpi-compact-val" th:text="${totalClientes != null ? totalClientes : 0}">0</div>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span class="text-secondary fw-bold">Base Cadastrada</span>
-                                <span class="text-primary fw-bold"><i class="fas fa-user-plus me-1"></i> Gerir</span>
-                            </div>
+                            <span class="soft-badge soft-badge-neutral" th:text="#{dashboard.gerir}">Gerir</span>
                         </div>
                     </div>
 
-                    <!-- 8. Alerta de Estoque Baixo -->
-                    <div class="col-12 col-sm-6 col-xl-3 fade-up del-4">
-                        <div class="kpi-card kpi-stock" onclick="location.href='/dashboard/estoque-baixo'">
-                            <div>
-                                <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="kpi-label">Estoque Crítico</span>
-                                    <div class="kpi-icon-box"><i class="fas fa-boxes-stacked"></i></div>
-                                </div>
-                                <div class="kpi-val" id="dashKpiStock">—</div>
+                    <!-- 8. Alerta de Stock Baixo -->
+                    <div class="col-12 col-sm-6 col-xl-3">
+                        <div class="kpi-compact-card"
+                             th:classappend="${totalProdutosEstoqueBaixo != null and totalProdutosEstoqueBaixo > 0 ? 'stock-alert-active' : ''}"
+                             onclick="location.href='/dashboard/estoque-baixo'">
+                            <div class="kpi-icon-soft"
+                                 th:classappend="${totalProdutosEstoqueBaixo != null and totalProdutosEstoqueBaixo > 0 ? 'icon-rose' : 'icon-emerald'}">
+                                <i class="fas fa-boxes-stacked"></i>
                             </div>
-                            <div class="kpi-footer-tag">
-                                <span th:if="${totalProdutosEstoqueBaixo > 0}" class="text-danger fw-bold">
-                                    <i class="fas fa-triangle-exclamation me-1"></i> Reposição Urgente
-                                </span>
-                                <span th:unless="${totalProdutosEstoqueBaixo > 0}" class="text-success fw-bold">
-                                    <i class="fas fa-circle-check me-1"></i> Estoque Saudável
-                                </span>
-                                <span class="badge" th:classappend="${totalProdutosEstoqueBaixo > 0 ? 'bg-danger text-white' : 'bg-success text-white'}" 
-                                      th:text="${totalProdutosEstoqueBaixo > 0 ? totalProdutosEstoqueBaixo + ' itens' : 'OK'}">OK</span>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="kpi-compact-sub" th:text="#{dashboard.estoque_critico}">Estoque Crítico</div>
+                                <div class="kpi-compact-val"
+                                     th:text="${(totalProdutosEstoqueBaixo != null ? totalProdutosEstoqueBaixo : 0) + ' ' + #messages.msg('dashboard.itens')}">0 itens</div>
                             </div>
+                            <span class="soft-badge"
+                                  th:classappend="${totalProdutosEstoqueBaixo != null and totalProdutosEstoqueBaixo > 0 ? 'soft-badge-danger' : 'soft-badge-success'}"
+                                  th:text="${totalProdutosEstoqueBaixo != null and totalProdutosEstoqueBaixo > 0 ? #messages.msg('dashboard.reposicao_urgente') : 'OK'}">OK</span>
                         </div>
                     </div>
-
                 </div>
 
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <!-- 3. LIVE CAIXA STATUS COCKPIT (SE HOUVER CAIXAS ABERTOS)         -->
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <div th:if="${qtdCaixasAbertos != null and qtdCaixasAbertos > 0}" class="caixa-cockpit-bar fade-up del-1">
-                    <div class="caixa-cockpit-head">
-                        <div class="d-flex align-items-center gap-3">
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- 4. CAIXAS ABERTOS EM TURNO (SÓ APARECE SE HOUVER ACTIVOS)    -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div th:if="${qtdCaixasAbertos != null and qtdCaixasAbertos > 0}" class="caixa-live-card">
+                    <div class="caixa-live-head">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
                             <span class="blink-dot-green"></span>
-                            <span class="text-white fw-bold fs-6">
-                                <i class="fas fa-cash-register me-2 text-warning"></i> Caixas Abertos em Turno
+                            <span class="text-white fw-bold" style="font-size: 0.95rem;">
+                                <i class="fas fa-cash-register me-1 text-warning"></i>
+                                <span th:text="#{dashboard.caixas_abertos_turno}">Caixas Abertos em Turno</span>
                             </span>
-                            <span class="badge bg-success px-3 py-1 rounded-pill fw-bold" th:text="${qtdCaixasAbertos} + ' Activo(s)'">1 Activo(s)</span>
+                            <span class="badge bg-success rounded-pill px-2 py-1"
+                                  th:text="${qtdCaixasAbertos + ' ' + #messages.msg('dashboard.activos')}">1 Activo(s)</span>
                         </div>
-                        <div class="d-flex align-items-center gap-3">
-                            <span class="text-white-50 small fw-bold">
-                                Total em Sessões:
-                                <strong class="text-success fs-6 ms-1" th:text="'Kz ' + ${#numbers.formatDecimal(totalFaturadoCaixas, 1, 'POINT', 2, 'COMMA')}">Kz 0,00</strong>
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="text-light small">
+                                <span style="opacity:0.7;" th:text="#{dashboard.total_sessoes}">Total em Sessões:</span>
+                                <strong class="text-success ms-1" style="font-size: 0.95rem;"
+                                        th:text="${#numbers.formatDecimal(totalFaturadoCaixas != null ? totalFaturadoCaixas : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</strong>
                             </span>
                             <a th:href="@{/caixa/monitor}" class="btn btn-sm btn-outline-light rounded-pill px-3 fw-bold">
-                                <i class="fas fa-external-link-alt me-1"></i> Monitor de Caixas
+                                <i class="fas fa-external-link-alt me-1"></i>
+                                <span th:text="#{dashboard.monitor_caixas}">Monitor de Caixas</span>
                             </a>
                         </div>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-dark table-hover mb-0 align-middle" style="background: transparent;">
                             <thead>
-                                <tr class="text-white-50 small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
-                                    <th class="ps-4 py-2">Sessão</th>
-                                    <th>Operador</th>
-                                    <th>Abertura</th>
-                                    <th class="text-end">Numerário</th>
-                                    <th class="text-end">Multicaixa</th>
-                                    <th class="text-end pe-4">Total Faturado</th>
+                                <tr class="small text-uppercase" style="color: #94a3b8; border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                    <th class="ps-4 py-2" th:text="#{dashboard.col.sessao}">Sessão</th>
+                                    <th th:text="#{dashboard.col.operador}">Operador</th>
+                                    <th th:text="#{dashboard.col.abertura}">Abertura</th>
+                                    <th class="text-end" th:text="#{dashboard.col.numerario}">Numerário</th>
+                                    <th class="text-end" th:text="#{dashboard.col.multicaixa}">Multicaixa</th>
+                                    <th class="text-end pe-4" th:text="#{dashboard.total_faturado}">Total Faturado</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr th:each="c : ${caixasAbertos}">
                                     <td class="ps-4 fw-bold text-info" th:text="${c.codigo != null ? c.codigo : 'CX-' + c.id}">CX-1</td>
                                     <td class="fw-bold" th:text="${c.operador != null ? c.operador.nome : 'Operador'}">Operador</td>
-                                    <td class="text-white-50 small" th:text="${#temporals.format(c.dataAbertura, 'HH:mm')} + ' — ' + ${#temporals.format(c.dataAbertura, 'dd/MM')}">10:00</td>
-                                    <td class="text-end fw-bold text-success" th:text="'Kz ' + ${#numbers.formatDecimal(c.totalNumerario != null ? c.totalNumerario : 0, 1, 'POINT', 2, 'COMMA')}">0 Kz</td>
-                                    <td class="text-end fw-bold text-cyan" th:text="'Kz ' + ${#numbers.formatDecimal(c.totalMulticaixa != null ? c.totalMulticaixa : 0, 1, 'POINT', 2, 'COMMA')}">0 Kz</td>
-                                    <td class="text-end pe-4 fw-bold text-warning fs-6" th:text="'Kz ' + ${#numbers.formatDecimal(c.totalFaturado != null ? c.totalFaturado : 0, 1, 'POINT', 2, 'COMMA')}">0 Kz</td>
+                                    <td class="small" style="color: #cbd5e1;" th:text="${#temporals.format(c.dataAbertura, 'HH:mm')} + ' — ' + ${#temporals.format(c.dataAbertura, 'dd/MM')}">10:00</td>
+                                    <td class="text-end fw-bold text-success" th:text="${#numbers.formatDecimal(c.totalNumerario != null ? c.totalNumerario : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</td>
+                                    <td class="text-end fw-bold text-info" th:text="${#numbers.formatDecimal(c.totalMulticaixa != null ? c.totalMulticaixa : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</td>
+                                    <td class="text-end pe-4 fw-bold text-warning" th:text="${#numbers.formatDecimal(c.totalFaturado != null ? c.totalFaturado : 0, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
                 </div>
 
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <!-- 4. PAINEL DE GRÁFICOS EXECUTIVOS                               -->
-                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <!-- 5. ANÁLISE & TENDÊNCIAS (GRÁFICOS & TOP PRODUTOS)          -->
+                <!-- ═══════════════════════════════════════════════════════════ -->
+                <div class="dash-section-label">
+                    <i class="fas fa-chart-bar text-indigo"></i>
+                    <span th:text="#{dashboard.sec.analise_tendencias}">Análise &amp; Tendências</span>
+                </div>
+
                 <div class="row g-3 mb-4">
-                    
-                    <!-- Gráfico Principal: Receita vs Despesas (8 Colunas) -->
-                    <div class="col-12 col-xl-8 fade-up del-2">
-                        <div class="dashboard-panel h-100">
-                            <div class="panel-head">
+                    <!-- Receita vs Despesas (8 Colunas) -->
+                    <div class="col-12 col-xl-8">
+                        <div class="dash-panel">
+                            <div class="dash-panel-head">
                                 <div>
-                                    <h5><i class="fas fa-chart-area text-primary"></i> Desempenho Financeiro (Receita vs Despesas)</h5>
-                                    <p class="panel-subtitle">Evolução comparativa dos fluxos operacionais</p>
+                                    <h5><i class="fas fa-chart-area text-primary"></i> <span th:text="#{dashboard.desempenho_financeiro}">Desempenho Financeiro (Receita vs Despesas)</span></h5>
+                                    <p class="dash-panel-sub" th:text="#{dashboard.evolucao_comparativa}">Evolução comparativa dos fluxos operacionais</p>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
                                     <div class="btn-group btn-group-sm" role="group">
                                         <button type="button" class="btn btn-outline-primary active" id="btnChartLine" onclick="switchMainChart('line')">
-                                            <i class="fas fa-chart-line me-1"></i> Linha
+                                            <i class="fas fa-chart-line me-1"></i> <span th:text="#{comum.chart.linha}">Linha</span>
                                         </button>
                                         <button type="button" class="btn btn-outline-primary" id="btnChartBar" onclick="switchMainChart('bar')">
-                                            <i class="fas fa-chart-bar me-1"></i> Barras
+                                            <i class="fas fa-chart-bar me-1"></i> <span th:text="#{comum.chart.barras}">Barras</span>
                                         </button>
                                     </div>
-                                    <button class="btn btn-light btn-sm rounded-pill px-3" onclick="exportarGrafico('graficoReceitaDespesa')">
+                                    <button class="btn btn-light btn-sm border rounded-pill px-3" onclick="exportarGrafico('graficoReceitaDespesa')">
                                         <i class="fas fa-download me-1 text-primary"></i> PNG
                                     </button>
                                 </div>
                             </div>
-                            <div class="chart-box-large">
+                            <div class="chart-wrap-main flex-grow-1">
                                 <canvas id="graficoReceitaDespesa"></canvas>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Gráfico 2: Meios de Pagamento (4 Colunas) -->
-                    <div class="col-12 col-xl-4 fade-up del-3">
-                        <div class="dashboard-panel h-100">
-                            <div class="panel-head">
+                    <!-- Meios de Pagamento (4 Colunas) -->
+                    <div class="col-12 col-xl-4">
+                        <div class="dash-panel">
+                            <div class="dash-panel-head">
                                 <div>
-                                    <h5><i class="fas fa-credit-card text-info"></i> Meios de Pagamento</h5>
-                                    <p class="panel-subtitle">Distribuição por forma de liquidação</p>
+                                    <h5><i class="fas fa-credit-card text-info"></i> <span th:text="#{dashboard.pagamentos}">Pagamentos</span></h5>
+                                    <p class="dash-panel-sub" th:text="#{dashboard.distribuicao_pagamento}">Distribuição por forma de liquidação</p>
                                 </div>
                             </div>
-                            <div class="chart-box-large">
+                            <div class="chart-wrap-doughnut">
                                 <canvas id="graficoPagamentosDash"></canvas>
                             </div>
+                            <div class="pay-legend-list" id="payLegendSummary"></div>
                         </div>
                     </div>
-
                 </div>
 
-                <!-- ═══════════════════════════════════════════════════════════════ -->
-                <!-- 5. SEGUNDA LINHA: HORÁRIOS DE PICO & TOP PRODUTOS               -->
-                <!-- ═══════════════════════════════════════════════════════════════ -->
+                <!-- Segunda Linha: Horários de Pico & Top Produtos -->
                 <div class="row g-3">
-                    
-                    <!-- Horários de Pico (6 Colunas) -->
-                    <div class="col-12 col-xl-6 fade-up del-2">
-                        <div class="dashboard-panel h-100">
-                            <div class="panel-head">
+                    <!-- Horários de Pico -->
+                    <div class="col-12 col-xl-6">
+                        <div class="dash-panel">
+                            <div class="dash-panel-head">
                                 <div>
-                                    <h5><i class="fas fa-clock text-warning"></i> Horários de Maior Movimento</h5>
-                                    <p class="panel-subtitle">Volume de vendas distribuído por horário</p>
+                                    <h5><i class="fas fa-clock text-warning"></i> <span th:text="#{dashboard.horarios_pico}">Horários de Pico</span></h5>
+                                    <p class="dash-panel-sub" th:text="#{dashboard.volume_horario}">Volume de vendas distribuído por horário</p>
                                 </div>
+                                <span class="soft-badge soft-badge-amber" id="peakHourBadge" style="display:none;"></span>
                             </div>
-                            <div class="chart-box-medium">
+                            <div class="chart-wrap-hours flex-grow-1">
                                 <canvas id="graficoHorarios"></canvas>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Top 10 Produtos Mais Vendidos (6 Colunas) -->
-                    <div class="col-12 col-xl-6 fade-up del-3">
-                        <div class="dashboard-panel h-100 d-flex flex-column">
-                            <div class="panel-head">
+                    <!-- Top Produtos Mais Vendidos -->
+                    <div class="col-12 col-xl-6">
+                        <div class="dash-panel">
+                            <div class="dash-panel-head">
                                 <div>
-                                    <h5><i class="fas fa-trophy text-amber-500 text-warning"></i> Produtos Mais Vendidos</h5>
-                                    <p class="panel-subtitle">Artigos de maior saída no período</p>
+                                    <h5><i class="fas fa-trophy text-warning"></i> <span th:text="#{dashboard.produtos_mais_vendidos}">Produtos Mais Vendidos</span></h5>
+                                    <p class="dash-panel-sub" th:text="#{dashboard.artigos_mais_saida}">Artigos de maior saída no período</p>
                                 </div>
-                                <span class="badge bg-light text-muted fw-bold" th:text="${produtosMaisVendidos.size()} + ' produtos'">10 produtos</span>
+                                <span class="soft-badge soft-badge-neutral"
+                                      th:text="${produtosMaisVendidos != null ? produtosMaisVendidos.size() + ' ' + #messages.msg('dashboard.produtos') : '0'}">0 produtos</span>
                             </div>
-                            
-                            <div class="flex-grow-1 overflow-auto" style="max-height: 290px;">
+
+                            <div class="flex-grow-1 overflow-auto" style="max-height: 295px;"
+                                 th:with="maxQtd=${!#lists.isEmpty(produtosMaisVendidos) and produtosMaisVendidos[0].quantidadeVendida > 0 ? produtosMaisVendidos[0].quantidadeVendida : 1}">
                                 <div th:if="${#lists.isEmpty(produtosMaisVendidos)}" class="text-center py-5 text-muted">
                                     <i class="fas fa-box-open fa-2x mb-2 d-block opacity-50"></i>
-                                    Nenhum produto vendido registado até ao momento.
+                                    <span th:text="#{dashboard.sem_produtos_vendidos}">Nenhum produto vendido registado até ao momento.</span>
                                 </div>
 
                                 <div th:unless="${#lists.isEmpty(produtosMaisVendidos)}">
-                                    <div th:each="prod, iter : ${produtosMaisVendidos}" class="top-prod-row">
-                                        <div class="d-flex align-items-center gap-3 overflow-hidden">
-                                            <span class="rank-badge" 
-                                                  th:classappend="${iter.index == 0 ? 'rank-gold' : (iter.index == 1 ? 'rank-silver' : (iter.index == 2 ? 'rank-bronze' : 'rank-norm'))}" 
-                                                  th:text="${iter.count}">1</span>
-                                            <div class="overflow-hidden">
-                                                <span class="fw-bold text-dark text-truncate d-block" style="font-size:0.86rem;" th:text="${prod.nome}">Produto</span>
+                                    <div th:each="prod, iter : ${produtosMaisVendidos}"
+                                         th:with="pct=${(prod.quantidadeVendida * 100) / maxQtd}"
+                                         class="top-prod-item">
+                                        <div class="d-flex align-items-center justify-content-between gap-2">
+                                            <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                                <span class="rank-pill"
+                                                      th:classappend="${iter.index == 0 ? 'rank-1' : (iter.index == 1 ? 'rank-2' : (iter.index == 2 ? 'rank-3' : 'rank-n'))}"
+                                                      th:text="${iter.count}">1</span>
+                                                <span class="fw-bold text-truncate" style="font-size: 0.85rem;" th:text="${prod.nome}">Produto</span>
                                             </div>
+                                            <span class="soft-badge soft-badge-info"
+                                                  th:text="${prod.quantidadeVendida + ' un.'}">0 un.</span>
                                         </div>
-                                        <span class="badge bg-primary bg-opacity-10 text-primary fw-bold px-3 py-2 rounded-pill" 
-                                              th:text="${prod.quantidadeVendida + ' un.'}">0 un.</span>
+                                        <div class="prod-bar-track">
+                                            <div class="prod-bar-fill" th:style="'width:' + ${pct} + '%;'"></div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
                 </div>
 
             </div><!-- /container-fluid -->
         </main>
-        
+
         <footer th:replace="menu :: footer"></footer>
     </div>
 
     <!-- ═══════════════════════════════════════════════════════════════ -->
-    <!-- DATA BRIDGE: DADOS PREPARADOS PELO SPRING MVC PARA O JAVASCRIPT -->
+    <!-- DATA BRIDGE & I18N BRIDGE                                      -->
     <!-- ═══════════════════════════════════════════════════════════════ -->
     <script th:inline="javascript">
         /*<![CDATA[*/
         var _dashData = {
-            vendasHoje:         /*[[${vendasHoje != null ? vendasHoje : 0}]]*/ 0,
-            vendasMes:          /*[[${vendasMes != null ? vendasMes : 0}]]*/ 0,
-            lucroLiquido:       /*[[${lucroLiquidoMensal != null ? lucroLiquidoMensal : 0}]]*/ 0,
-            totalFacturas:      /*[[${totalFacturas != null ? totalFacturas : 0}]]*/ 0,
-            totalIva:           /*[[${totalIva != null ? totalIva : 0}]]*/ 0,
-            ticketMedioMes:     /*[[${ticketMedioMes != null ? ticketMedioMes : 0}]]*/ 0,
-            totalClientes:      /*[[${totalClientes != null ? totalClientes : 0}]]*/ 0,
-            totalEstoqueBaixo:  /*[[${totalProdutosEstoqueBaixo != null ? totalProdutosEstoqueBaixo : 0}]]*/ 0,
             receitaVsDespesa:   /*[[${receitaVsDespesa}]]*/ { labels: [], receitas: [], despesas: [] },
             vendasPorPagamento: /*[[${vendasPorPagamento}]]*/ {},
             horariosPico:       /*[[${horariosPico}]]*/ {}
+        };
+
+        var _i18nDash = {
+            bomDia:        /*[[#{dashboard.bom_dia}]]*/ 'Bom dia',
+            boaTarde:      /*[[#{dashboard.boa_tarde}]]*/ 'Boa tarde',
+            boaNoite:      /*[[#{dashboard.boa_noite}]]*/ 'Boa noite',
+            receitaKz:     /*[[#{dashboard.receita_kz}]]*/ 'Receita (Kz)',
+            despesasKz:    /*[[#{dashboard.despesas_kz}]]*/ 'Despesas (Kz)',
+            semRegistos:   /*[[#{dashboard.sem_registos}]]*/ 'Sem Registos',
+            vendasLabel:   /*[[#{dashboard.vendas_label}]]*/ 'Vendas',
+            picoLabel:     /*[[#{dashboard.pico_label}]]*/ 'Pico',
+            months: [
+                /*[[#{mes.1}]]*/ 'Janeiro', /*[[#{mes.2}]]*/ 'Fevereiro', /*[[#{mes.3}]]*/ 'Março',
+                /*[[#{mes.4}]]*/ 'Abril',   /*[[#{mes.5}]]*/ 'Maio',      /*[[#{mes.6}]]*/ 'Junho',
+                /*[[#{mes.7}]]*/ 'Julho',   /*[[#{mes.8}]]*/ 'Agosto',    /*[[#{mes.9}]]*/ 'Setembro',
+                /*[[#{mes.10}]]*/ 'Outubro',/*[[#{mes.11}]]*/ 'Novembro', /*[[#{mes.12}]]*/ 'Dezembro'
+            ],
+            days: [
+                /*[[#{dia.0}]]*/ 'Domingo',       /*[[#{dia.1}]]*/ 'Segunda-feira',
+                /*[[#{dia.2}]]*/ 'Terça-feira',   /*[[#{dia.3}]]*/ 'Quarta-feira',
+                /*[[#{dia.4}]]*/ 'Quinta-feira',  /*[[#{dia.5}]]*/ 'Sexta-feira',
+                /*[[#{dia.6}]]*/ 'Sábado'
+            ],
+            payMap: {
+                'Dinheiro':         /*[[#{dashboard.pag.dinheiro}]]*/ 'Dinheiro',
+                'Multicaixa (TPA)': /*[[#{dashboard.pag.multicaixa}]]*/ 'Multicaixa (TPA)',
+                'Transferência':    /*[[#{dashboard.pag.transferencia}]]*/ 'Transferência',
+                'Misto':            /*[[#{dashboard.pag.misto}]]*/ 'Misto',
+                'Outros':           /*[[#{dashboard.pag.outros}]]*/ 'Outros'
+            }
         };
         /*]]>*/
     </script>
@@ -697,94 +902,96 @@
     <script th:inline="none">
     $(document).ready(function () {
 
-        /* ── 1. RELÓGIO DIGITAL & SAUDAÇÃO DINÂMICA ──────────────── */
-        var monthsPt = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-        var daysPt   = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+        function formatKz(val) {
+            return Number(val || 0).toLocaleString('pt-PT', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }) + ' Kz';
+        }
 
+        /* ── 1. RELÓGIO & SAUDAÇÃO LOCALIZADA ────────────────────── */
         function updateCockpitClock() {
             var now = new Date();
             var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
-            document.getElementById('cockpitClock').textContent =
-                String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-            document.getElementById('cockpitDate').textContent =
-                daysPt[now.getDay()] + ', ' + now.getDate() + ' de ' + monthsPt[now.getMonth()] + ' de ' + now.getFullYear();
+            var clockEl = document.getElementById('cockpitClock');
+            var dateEl  = document.getElementById('cockpitDate');
+            var greetEl = document.getElementById('dynamicGreeting');
 
-            var greeting = 'Olá';
-            if (h >= 5 && h < 12) greeting = 'Bom dia';
-            else if (h >= 12 && h < 18) greeting = 'Boa tarde';
-            else greeting = 'Boa noite';
-            document.getElementById('dynamicGreeting').textContent = greeting;
-        }
-        updateCockpitClock(); setInterval(updateCockpitClock, 1000);
-
-        /* ── 2. ANIMAÇÕES PROGRESSIVAS (COUNT-UP) ────────────────── */
-        function animateCount(el, targetVal, decimals, suffix) {
-            if (!el) return;
-            var duration = 1200, start = null;
-            function step(ts) {
-                if (!start) start = ts;
-                var progress = Math.min((ts - start) / duration, 1);
-                var ease = 1 - Math.pow(1 - progress, 3);
-                var current = targetVal * ease;
-                el.textContent = current.toLocaleString('pt-PT', {
-                    minimumFractionDigits: decimals,
-                    maximumFractionDigits: decimals
-                }) + (suffix || '');
-                if (progress < 1) requestAnimationFrame(step);
+            if (clockEl) {
+                clockEl.textContent = String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
             }
-            requestAnimationFrame(step);
+            if (dateEl) {
+                var dayName = _i18nDash.days[now.getDay()] || '';
+                var monName = _i18nDash.months[now.getMonth()] || '';
+                dateEl.textContent = dayName + ', ' + now.getDate() + ' ' + monName.substring(0, 3) + ' ' + now.getFullYear();
+            }
+            if (greetEl) {
+                if (h >= 5 && h < 12) greetEl.textContent = _i18nDash.bomDia;
+                else if (h >= 12 && h < 18) greetEl.textContent = _i18nDash.boaTarde;
+                else greetEl.textContent = _i18nDash.boaNoite;
+            }
         }
+        updateCockpitClock();
+        setInterval(updateCockpitClock, 1000);
 
-        setTimeout(function() {
-            animateCount(document.getElementById('dashKpiVendasHoje'), _dashData.vendasHoje,     2, ' Kz');
-            animateCount(document.getElementById('dashKpiVendasMes'),  _dashData.vendasMes,      2, ' Kz');
-            animateCount(document.getElementById('dashKpiLucro'),      _dashData.lucroLiquido,   2, ' Kz');
-            animateCount(document.getElementById('dashKpiFacturas'),   _dashData.totalFacturas,  0, '');
-            animateCount(document.getElementById('dashKpiIva'),        _dashData.totalIva,       2, ' Kz');
-            animateCount(document.getElementById('dashKpiTicket'),     _dashData.ticketMedioMes, 2, ' Kz');
-            animateCount(document.getElementById('dashKpiClientes'),   _dashData.totalClientes,  0, '');
-            animateCount(document.getElementById('dashKpiStock'),      _dashData.totalEstoqueBaixo, 0, ' un.');
-        }, 200);
+        /* ── 2. LOCALIZAR LABELS DOS MESES DA SERIE 6 MESES ──────── */
+        var enMonths = {
+            'JANUARY': 0, 'FEBRUARY': 1, 'MARCH': 2, 'APRIL': 3,
+            'MAY': 4, 'JUNE': 5, 'JULY': 6, 'AUGUST': 7,
+            'SEPTEMBER': 8, 'OCTOBER': 9, 'NOVEMBER': 10, 'DECEMBER': 11
+        };
+        function localizeMonthLabel(raw) {
+            if (!raw) return '';
+            var parts = String(raw).trim().split(/\s+/);
+            var key = parts[0].toUpperCase();
+            if (enMonths.hasOwnProperty(key)) {
+                var mName = _i18nDash.months[enMonths[key]] || parts[0];
+                return mName.substring(0, 3) + (parts[1] ? ' ' + parts[1] : '');
+            }
+            return raw;
+        }
 
         /* ── 3. GRÁFICO PRINCIPAL: RECEITA VS DESPESAS ────────────── */
         var isDark = document.body.classList.contains('dark-mode');
         var textColor = isDark ? '#94a3b8' : '#64748b';
-        var gridColor  = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)';
+        var gridColor = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(15, 23, 42, 0.05)';
 
         var rdData = _dashData.receitaVsDespesa || { labels: [], receitas: [], despesas: [] };
+        var localizedLabels = (rdData.labels || []).map(localizeMonthLabel);
+
         var ctxRD = document.getElementById('graficoReceitaDespesa').getContext('2d');
-        var gradRec = ctxRD.createLinearGradient(0, 0, 0, 300);
-        gradRec.addColorStop(0, 'rgba(79, 70, 229, 0.4)');
-        gradRec.addColorStop(1, 'rgba(79, 70, 229, 0.01)');
+        var gradRec = ctxRD.createLinearGradient(0, 0, 0, 280);
+        gradRec.addColorStop(0, 'rgba(67, 56, 202, 0.30)');
+        gradRec.addColorStop(1, 'rgba(67, 56, 202, 0.01)');
 
         var chartMain = new Chart(ctxRD, {
             type: 'line',
             data: {
-                labels: rdData.labels || [],
+                labels: localizedLabels,
                 datasets: [
                     {
-                        label: 'Receita (Kz)',
+                        label: _i18nDash.receitaKz,
                         data: rdData.receitas || [],
-                        borderColor: '#4f46e5',
-                        borderWidth: 3,
+                        borderColor: '#4338ca',
+                        borderWidth: 2.8,
                         backgroundColor: gradRec,
                         fill: true,
                         tension: 0.35,
                         pointRadius: 3.5,
-                        pointBackgroundColor: '#4f46e5',
+                        pointBackgroundColor: '#4338ca',
                         pointBorderColor: '#ffffff',
                         pointBorderWidth: 2
                     },
                     {
-                        label: 'Despesas (Kz)',
+                        label: _i18nDash.despesasKz,
                         data: rdData.despesas || [],
-                        borderColor: '#f43f5e',
-                        borderWidth: 2.5,
+                        borderColor: '#dc2626',
+                        borderWidth: 2.2,
                         borderDash: [5, 5],
                         fill: false,
                         tension: 0.35,
                         pointRadius: 3,
-                        pointBackgroundColor: '#f43f5e'
+                        pointBackgroundColor: '#dc2626'
                     }
                 ]
             },
@@ -794,26 +1001,26 @@
                 interaction: { mode: 'index', intersect: false },
                 plugins: {
                     legend: {
-                        position: 'top', align: 'end',
-                        labels: { color: textColor, font: { size: 11, weight: '700' } }
+                        position: 'top',
+                        align: 'end',
+                        labels: { color: textColor, font: { size: 11, weight: '700' }, usePointStyle: true, boxWidth: 8 }
                     },
                     tooltip: {
                         callbacks: {
                             label: function(ctx) {
-                                return ' ' + ctx.dataset.label + ': ' + Number(ctx.raw || 0).toLocaleString('pt-PT', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                }) + ' Kz';
+                                return ' ' + ctx.dataset.label + ': ' + formatKz(ctx.raw);
                             }
                         }
                     }
                 },
                 scales: {
-                    x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
+                    x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11, weight: '600' } } },
                     y: {
-                        grid: { color: gridColor }, border: { display: false },
+                        grid: { color: gridColor },
+                        border: { display: false },
                         ticks: {
-                            color: textColor, font: { size: 10 },
+                            color: textColor,
+                            font: { size: 10 },
                             callback: function(v) {
                                 if (v >= 1000000) return (v / 1000000).toFixed(1) + 'M';
                                 if (v >= 1000) return (v / 1000).toFixed(0) + 'k';
@@ -828,36 +1035,44 @@
         window.switchMainChart = function(type) {
             chartMain.config.type = type;
             if (type === 'bar') {
-                chartMain.data.datasets[0].backgroundColor = 'rgba(79, 70, 229, 0.85)';
+                chartMain.data.datasets[0].backgroundColor = 'rgba(67, 56, 202, 0.85)';
                 chartMain.data.datasets[0].borderRadius = 6;
-                chartMain.data.datasets[1].backgroundColor = 'rgba(244, 63, 94, 0.85)';
+                chartMain.data.datasets[1].backgroundColor = 'rgba(220, 38, 38, 0.85)';
                 chartMain.data.datasets[1].borderRadius = 6;
+                chartMain.data.datasets[1].borderDash = [];
                 $('#btnChartBar').addClass('active');
                 $('#btnChartLine').removeClass('active');
             } else {
                 chartMain.data.datasets[0].backgroundColor = gradRec;
                 chartMain.data.datasets[0].fill = true;
+                chartMain.data.datasets[1].borderDash = [5, 5];
                 $('#btnChartLine').addClass('active');
                 $('#btnChartBar').removeClass('active');
             }
             chartMain.update();
         };
 
-        /* ── 4. GRÁFICO MEIOS DE PAGAMENTO (DOUGHNUT) ─────────────── */
+        /* ── 4. MEIOS DE PAGAMENTO + RESUMO LEGÍVEL ──────────────── */
         var payLabels = [];
         var payValues = [];
-        var payColors = ['#4f46e5', '#10b981', '#0284c7', '#f59e0b', '#ec4899', '#8b5cf6'];
+        var payColors = ['#4338ca', '#059669', '#0284c7', '#d97706', '#7c3aed', '#0891b2'];
+        var totalPay  = 0;
 
         if (_dashData.vendasPorPagamento) {
             for (var pKey in _dashData.vendasPorPagamento) {
-                payLabels.push(pKey);
-                payValues.push(_dashData.vendasPorPagamento[pKey]);
+                var val = Number(_dashData.vendasPorPagamento[pKey] || 0);
+                var translatedKey = _i18nDash.payMap[pKey] || pKey;
+                payLabels.push(translatedKey);
+                payValues.push(val);
+                totalPay += val;
             }
         }
-        if (payValues.length === 0) {
-            payLabels = ['Sem Registos'];
+
+        var hasPayData = payValues.length > 0 && totalPay > 0;
+        if (!hasPayData) {
+            payLabels = [_i18nDash.semRegistos];
             payValues = [1];
-            payColors = ['#e2e8f0'];
+            payColors = [isDark ? '#334155' : '#e2e8f0'];
         }
 
         var ctxP = document.getElementById('graficoPagamentosDash').getContext('2d');
@@ -869,25 +1084,21 @@
                     data: payValues,
                     backgroundColor: payColors,
                     borderWidth: 2,
-                    borderColor: isDark ? '#1e293b' : '#ffffff'
+                    borderColor: isDark ? '#161f30' : '#ffffff'
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                cutout: '72%',
+                cutout: '70%',
                 plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: { color: textColor, font: { size: 10, weight: '700' }, boxWidth: 10, padding: 8 }
-                    },
+                    legend: { display: false },
                     tooltip: {
                         callbacks: {
                             label: function(ctx) {
-                                return ' ' + ctx.label + ': ' + Number(ctx.raw || 0).toLocaleString('pt-PT', {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2
-                                }) + ' Kz';
+                                if (!hasPayData) return ' ' + _i18nDash.semRegistos;
+                                var pct = totalPay > 0 ? ((Number(ctx.raw) / totalPay) * 100).toFixed(1) : '0.0';
+                                return ' ' + ctx.label + ': ' + formatKz(ctx.raw) + ' (' + pct + '%)';
                             }
                         }
                     }
@@ -895,28 +1106,68 @@
             }
         });
 
-        /* ── 5. GRÁFICO HORÁRIOS DE PICO ─────────────────────────── */
+        var paySummaryEl = document.getElementById('payLegendSummary');
+        if (paySummaryEl) {
+            if (!hasPayData) {
+                paySummaryEl.innerHTML = '<div class="text-center text-muted small py-2">' + _i18nDash.semRegistos + '</div>';
+            } else {
+                var html = '';
+                for (var idx = 0; idx < payLabels.length; idx++) {
+                    var c = payColors[idx % payColors.length];
+                    var pctItem = totalPay > 0 ? ((payValues[idx] / totalPay) * 100).toFixed(0) : 0;
+                    html += '<div class="pay-legend-item">' +
+                        '<div class="d-flex align-items-center gap-2 overflow-hidden">' +
+                            '<span class="pay-color-dot" style="background:' + c + ';"></span>' +
+                            '<span class="fw-semibold text-truncate">' + payLabels[idx] + '</span>' +
+                        '</div>' +
+                        '<div class="d-flex align-items-center gap-2 flex-shrink-0">' +
+                            '<span class="text-muted">' + pctItem + '%</span>' +
+                            '<span class="fw-bold">' + formatKz(payValues[idx]) + '</span>' +
+                        '</div>' +
+                    '</div>';
+                }
+                paySummaryEl.innerHTML = html;
+            }
+        }
+
+        /* ── 5. HORÁRIOS DE PICO ─────────────────────────────────── */
         var picoData = _dashData.horariosPico || {};
         var picoLabels = [];
         var picoValues = [];
+        var maxPico = 0;
+        var peakHour = null;
+
         for (var h = 8; h <= 22; h++) {
-            picoLabels.push(h + 'h');
-            picoValues.push(picoData[h] || 0);
+            var q = Number(picoData[h] || 0);
+            picoLabels.push(String(h).padStart(2, '0') + 'h');
+            picoValues.push(q);
+            if (q > maxPico) {
+                maxPico = q;
+                peakHour = String(h).padStart(2, '0') + 'h';
+            }
         }
 
-        var ctxH = document.getElementById('graficoHorarios').getContext('2d');
-        var gradBar = ctxH.createLinearGradient(0, 0, 0, 240);
-        gradBar.addColorStop(0, '#f59e0b');
-        gradBar.addColorStop(1, '#d97706');
+        if (peakHour && maxPico > 0) {
+            var badge = document.getElementById('peakHourBadge');
+            if (badge) {
+                badge.textContent = _i18nDash.picoLabel + ': ' + peakHour + ' (' + maxPico + ')';
+                badge.style.display = 'inline-flex';
+            }
+        }
 
+        var barColors = picoValues.map(function(v) {
+            return (v > 0 && v === maxPico) ? '#d97706' : 'rgba(67, 56, 202, 0.72)';
+        });
+
+        var ctxH = document.getElementById('graficoHorarios').getContext('2d');
         new Chart(ctxH, {
             type: 'bar',
             data: {
                 labels: picoLabels,
                 datasets: [{
-                    label: 'Vendas',
+                    label: _i18nDash.vendasLabel,
                     data: picoValues,
-                    backgroundColor: gradBar,
+                    backgroundColor: barColors,
                     borderRadius: 6
                 }]
             },
@@ -926,7 +1177,12 @@
                 plugins: { legend: { display: false } },
                 scales: {
                     x: { grid: { display: false }, ticks: { color: textColor, font: { size: 10 } } },
-                    y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: textColor, font: { size: 10 } } }
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        border: { display: false },
+                        ticks: { color: textColor, font: { size: 10 }, precision: 0 }
+                    }
                 }
             }
         });

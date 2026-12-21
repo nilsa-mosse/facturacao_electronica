@@ -221,6 +221,43 @@
         });
       }
     });
+
+    // 6. Troca de Idioma com Preservação de Parâmetros e Cookie
+    window.kwanzaChangeLanguage = function (lang) {
+      try {
+        var url = new URL(window.location.href);
+        url.searchParams.set('lang', lang);
+        // Define cookie persistente por 1 ano
+        var maxAge = 365 * 24 * 60 * 60;
+        document.cookie = 'kwanza_locale=' + lang + ';path=/;max-age=' + maxAge + ';SameSite=Lax';
+        try { localStorage.setItem('kwanza_lang', lang); } catch(e) {}
+        // Atualiza rótulo visível no botão
+        var label = document.getElementById('langSelectorLabel');
+        if (label) label.textContent = lang.toUpperCase();
+        // Marca item ativo
+        document.querySelectorAll('.lang-option').forEach(function(el) {
+          el.classList.toggle('active', el.getAttribute('data-lang') === lang);
+        });
+        window.location.href = url.toString();
+      } catch (err) {
+        // Fallback para browsers antigos sem URL API
+        var sep = window.location.href.indexOf('?') >= 0 ? '&' : '?';
+        var base = window.location.href.replace(/([?&])lang=[^&]*/g, '').replace(/&$/, '').replace(/\?$/, '');
+        window.location.href = base + sep + 'lang=' + lang;
+      }
+    };
+
+    // Inicializar label de idioma ativo no carregamento da página
+    document.addEventListener('DOMContentLoaded', function() {
+      var cookieLang = (document.cookie.match(/(?:^|;\s*)kwanza_locale=([^;]*)/) || [])[1];
+      var currentLang = cookieLang || 'pt';
+      var label = document.getElementById('langSelectorLabel');
+      if (label) label.textContent = currentLang.toUpperCase();
+      document.querySelectorAll('.lang-option').forEach(function(el) {
+        el.classList.toggle('active', el.getAttribute('data-lang') === currentLang);
+      });
+    });
+
   </script>
 
   <!-- Global Menu & Navigation Design System -->
@@ -751,26 +788,31 @@
       <li class="nav-item" th:if="${modulo_VENDAS}">
         <a th:href="@{/pos}" class="topbar-quick-pos" title="Abrir Ponto de Venda [F1]">
           <i class="fas fa-cash-register"></i>
-          <span class="d-none d-sm-inline">Caixa POS</span>
+          <span class="d-none d-sm-inline" th:text="#{menu.vendas.pos}">Caixa POS</span>
         </a>
       </li>
 
       <!-- Seletor de Idioma -->
       <li class="nav-item dropdown">
-        <button class="topbar-btn-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Alterar Idioma">
+        <button class="topbar-btn-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Alterar Idioma" id="langSelectorBtn">
           <i class="fas fa-globe"></i>
+          <span class="d-none d-sm-inline small ms-1 fw-bold" id="langSelectorLabel">PT</span>
         </button>
-        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 rounded-4" style="min-width: 170px;">
-          <a th:href="@{${#request.requestURI}(lang='pt')}"
-            class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2">
+        <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-2 rounded-4" style="min-width: 180px;">
+          <div class="px-2 pb-1 pt-0 text-muted" style="font-size:0.68rem; font-weight:800; letter-spacing:.7px; text-transform:uppercase;">Idioma / Language</div>
+          <a href="javascript:void(0)" onclick="kwanzaChangeLanguage('pt')"
+            class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 lang-option"
+            data-lang="pt">
             <span>🇵🇹</span> Português
           </a>
-          <a th:href="@{${#request.requestURI}(lang='en')}"
-            class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2">
+          <a href="javascript:void(0)" onclick="kwanzaChangeLanguage('en')"
+            class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 lang-option"
+            data-lang="en">
             <span>🇺🇸</span> English
           </a>
-          <a th:href="@{${#request.requestURI}(lang='fr')}"
-            class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2">
+          <a href="javascript:void(0)" onclick="kwanzaChangeLanguage('fr')"
+            class="dropdown-item rounded-3 py-2 fw-semibold d-flex align-items-center gap-2 lang-option"
+            data-lang="fr">
             <span>🇫🇷</span> Français
           </a>
         </div>
@@ -795,7 +837,7 @@
             <div class="fw-bold text-dark small" style="line-height: 1.1;" th:text="${usuario_NOME ?: 'Utilizador'}">
               Utilizador</div>
             <small class="text-muted" style="font-size: 0.68rem;"
-              th:text="${isSuperAdmin ? 'SuperUtilizador' : (isAdmin ? 'Administrador' : 'Operador')}">Perfil</small>
+              th:text="${isSuperAdmin ? #messages.msg('perfil.superadmin') : (isAdmin ? #messages.msg('perfil.admin') : #messages.msg('perfil.operador'))}">Perfil</small>
           </div>
           <i class="fas fa-chevron-down text-muted small ms-1"></i>
         </div>
@@ -814,17 +856,17 @@
           <div class="py-1">
             <a th:href="@{/configuracoes/geral}" class="dropdown-item rounded-3 py-2 fw-semibold"
               th:if="${modulo_ADMINISTRACAO}">
-              <i class="fas fa-sliders-h text-muted me-2"></i> Configurações
+              <i class="fas fa-sliders-h text-muted me-2"></i> <span th:text="#{menu.configuracoes}">Configurações</span>
             </a>
             <a th:href="@{/dashboard}" class="dropdown-item rounded-3 py-2 fw-semibold" th:if="${modulo_DASHBOARD}">
-              <i class="fas fa-tachometer-alt text-muted me-2"></i> Dashboard
+              <i class="fas fa-tachometer-alt text-muted me-2"></i> <span th:text="#{menu.dashboard}">Dashboard</span>
             </a>
           </div>
           <div class="border-top pt-1">
             <form th:action="@{/logout}" method="post" id="logoutFormTopbar" class="d-none"></form>
             <a href="javascript:void(0)" onclick="confirmarLogout('logoutFormTopbar')"
               class="dropdown-item rounded-3 py-2 text-danger fw-bold">
-              <i class="fas fa-power-off me-2"></i> Terminar Sessão
+              <i class="fas fa-power-off me-2"></i> <span th:text="#{menu.terminar_sessao}">Terminar Sessão</span>
             </a>
           </div>
         </div>
@@ -851,7 +893,7 @@
           <div class="sidebar-search-box">
             <i class="fas fa-search text-muted small"></i>
             <input type="text" id="sidebarMenuSearch" class="sidebar-search-input"
-              placeholder="Pesquisar menus (atalho: /)" autocomplete="off">
+              th:placeholder="#{menu.pesquisar_placeholder}" placeholder="Pesquisar menus (atalho: /)" autocomplete="off">
           </div>
         </div>
 
@@ -1023,7 +1065,8 @@
                     <a th:href="@{/stock/historico}" class="nav-link"
                       th:classappend="${#request.requestURI.startsWith('/stock/historico')} ? ' active' : ''">
                       <i class="fas fa-history nav-icon"></i>
-                      <p>Histórico de Movimentos</p>
+                       <p th:text="#{stock.historico.titulo}">Histórico de Movimentos</p>
+
                     </a>
                   </li>
                 </ul>
@@ -1124,7 +1167,8 @@
                 <a th:href="@{/autofaturacao}" class="nav-link"
                   th:classappend="${#request.requestURI.startsWith('/autofaturacao')} ? ' active' : ''">
                   <i class="nav-icon fas fa-file-signature"></i>
-                  <p>Autofaturação (AF)</p>
+                   <p th:text="#{menu.facturacao.autofaturacao}">Autofaturação (AF)</p>
+
                 </a>
               </li>
               <li class="nav-item has-treeview icon-indigo"

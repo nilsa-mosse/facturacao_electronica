@@ -3068,8 +3068,11 @@
 
               console.log("Caminho do PDF extraído:", actualPdfPath);
 
-              // Armazenar caminho do PDF para abrir ao clicar no botão
+              // Armazenar caminho do PDF para abrir/descarregar ao clicar no botão
               window.pdfFaturaUrl = actualPdfPath;
+              window.pdfFaturaDownloadUrl = (response && typeof response === 'object' && response.downloadUrl)
+                ? response.downloadUrl
+                : (actualPdfPath ? (actualPdfPath + (actualPdfPath.indexOf('?') === -1 ? '?download=true' : '&download=true')) : null);
 
               var btnDownload = $('#btnDownloadFatura');
               btnDownload.removeClass('d-none btn-secondary btn-warning text-dark');
@@ -3219,14 +3222,21 @@
         }
 
         function abrirPdfFatura() {
-          var urlFinal = window.pdfFaturaUrl;
+          var urlFinal = window.pdfFaturaDownloadUrl || window.pdfFaturaUrl;
           if ((!urlFinal || urlFinal.trim() === '') && window.lastResponse) {
-            if (window.lastResponse.pdfPath) urlFinal = window.lastResponse.pdfPath;
+            if (window.lastResponse.downloadUrl) urlFinal = window.lastResponse.downloadUrl;
+            else if (window.lastResponse.compraId) urlFinal = '/api/compras/' + window.lastResponse.compraId + '/pdf?download=true';
+            else if (window.lastResponse.pdfPath) urlFinal = window.lastResponse.pdfPath;
             else if (window.lastResponse.url) urlFinal = window.lastResponse.url;
-            else if (window.lastResponse.compraId) urlFinal = '/api/compras/' + window.lastResponse.compraId + '/pdf';
           }
           if (urlFinal && urlFinal.trim() !== '') {
-            window.open(urlFinal, '_blank');
+            var link = document.createElement('a');
+            link.href = urlFinal;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
           } else {
             alert('O URL do PDF não está disponível. Verifique a consola do browser para mais detalhes.');
             console.error('pdfFaturaUrl está vazio. Última resposta:', window.lastResponse);

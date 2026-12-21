@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 
 <head th:replace="menu :: head"></head>
@@ -54,7 +54,7 @@
                                     </div>
                                     <div class="card-body text-center pt-5">
                                         <h4 class="fw-800 mb-1" th:text="*{nome != null ? nome : 'Sua Empresa'}">Nome da Empresa</h4>
-                                        <p class="text-muted small" th:text="*{nif != null ? 'NIF: ' + nif : #{config.empresa.aguardando_nif}}"></p>
+                                        <p class="text-muted small" th:text="*{nif != null ? 'NIF: ' + nif : #messages.msg('config.empresa.aguardando_nif')}"></p>
                                         <div class="d-flex justify-content-center gap-2 mt-3">
                                             <span class="badge bg-soft-primary text-primary px-3 py-2 rounded-pill fw-600">
                                                 <i class="fas fa-certificate me-1"></i> <span th:text="#{config.empresa.entidade_activa}">Entidade Activa</span>
@@ -170,7 +170,7 @@
                                             <i class="fas fa-store text-info"></i>
                                         </div>
                                         <h5 class="mb-0 fw-700 text-dark" th:text="#{config.empresa.estabelecimentos}">Estabelecimentos</h5>
-                                        <a th:href="@{/configuracoes/estabelecimentos}" class="ms-auto small text-info fw-600">th:text="#{config.empresa.gerir_estabelecimentos}">Gerir Estabelecimentos</a>
+                                        <a th:href="@{/configuracoes/estabelecimentos}" class="ms-auto small text-info fw-600" th:text="#{config.empresa.gerir_estabelecimentos}">Gerir Estabelecimentos</a>
                                     </div>
                                     <div class="card-body">
                                         <div th:if="${estabelecimentos != null and #lists.isEmpty(estabelecimentos)}" class="text-muted small" th:text="#{config.empresa.nenhum_estab}">Nenhum estabelecimento registado para esta empresa.</div>

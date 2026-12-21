@@ -617,21 +617,21 @@
                                                 <label class="fw-bold"><i class="fas fa-tachometer-alt me-1 text-muted"></i>Nível de Segurança</label>
                                                 <div class="row g-2 mt-1">
                                                     <div class="col-md-4">
-                                                        <label class="border rounded p-3 w-100 text-center d-block" th:classappend="${segurancaCfg.politicaPassword == 'FRACA'} ? 'border-secondary bg-light' : ''" style="cursor:pointer;">
+                                                        <label class="border rounded p-3 w-100 text-center d-block" data-politica-card="FRACA" th:classappend="${segurancaCfg.politicaPassword == 'FRACA'} ? 'border-secondary bg-light' : ''" style="cursor:pointer;">
                                                             <input type="radio" name="politicaPassword" value="FRACA" th:checked="${segurancaCfg.politicaPassword == 'FRACA'}" class="form-check-input me-1">
                                                             <span class="badge bg-secondary mb-1">FRACA</span><br>
                                                             <small class="text-muted">Só comprimento mínimo</small>
                                                         </label>
                                                     </div>
                                                     <div class="col-md-4">
-                                                        <label class="border rounded p-3 w-100 text-center d-block" th:classappend="${segurancaCfg.politicaPassword == 'MEDIA'} ? 'border-warning bg-light' : ''" style="cursor:pointer;">
+                                                        <label class="border rounded p-3 w-100 text-center d-block" data-politica-card="MEDIA" th:classappend="${segurancaCfg.politicaPassword == 'MEDIA'} ? 'border-warning bg-light' : ''" style="cursor:pointer;">
                                                             <input type="radio" name="politicaPassword" value="MEDIA" th:checked="${segurancaCfg.politicaPassword == 'MEDIA'}" class="form-check-input me-1">
                                                             <span class="badge bg-warning text-dark mb-1">MÉDIA</span><br>
                                                             <small class="text-muted">Letras maiúsculas + números</small>
                                                         </label>
                                                     </div>
                                                     <div class="col-md-4">
-                                                        <label class="border rounded p-3 w-100 text-center d-block" th:classappend="${segurancaCfg.politicaPassword == 'FORTE'} ? 'border-success bg-light' : ''" style="cursor:pointer;">
+                                                        <label class="border rounded p-3 w-100 text-center d-block" data-politica-card="FORTE" th:classappend="${segurancaCfg.politicaPassword == 'FORTE'} ? 'border-success bg-light' : ''" style="cursor:pointer;">
                                                             <input type="radio" name="politicaPassword" value="FORTE" th:checked="${segurancaCfg.politicaPassword == 'FORTE'}" class="form-check-input me-1">
                                                             <span class="badge bg-success mb-1">FORTE</span><br>
                                                             <small class="text-muted">Maiúsculas + números + especiais</small>
@@ -834,7 +834,7 @@
             if (cloud) cloud.style.display = (tipo === 'CLOUD') ? '' : 'none';
         }
 
-        // Dynamic Active Tab selector from URL parameter
+        // Dynamic Active Tab selector from URL parameter & Security Level sync
         document.addEventListener('DOMContentLoaded', function() {
             const urlParams = new URLSearchParams(window.location.search);
             const tabName = urlParams.get('tab');
@@ -846,6 +846,57 @@
                     tabInstance.show();
                 }
             }
+
+            // Sincronizar requisitos adicionais com o Nível de Segurança (FRACA, MEDIA, FORTE)
+            const reqUpper = document.getElementById('requireUppercase');
+            const reqNums  = document.getElementById('requireNumbers');
+            const reqSpec  = document.getElementById('requireSpecialChars');
+            const politicaRadios = document.querySelectorAll('input[name="politicaPassword"]');
+            const politicaCards  = document.querySelectorAll('[data-politica-card]');
+
+            function atualizarCardsPolitica(nivel) {
+                politicaCards.forEach(function(card) {
+                    card.classList.remove('border-secondary', 'border-warning', 'border-success', 'bg-light');
+                    if (card.getAttribute('data-politica-card') === nivel) {
+                        card.classList.add('bg-light');
+                        if (nivel === 'FRACA') card.classList.add('border-secondary');
+                        else if (nivel === 'MEDIA') card.classList.add('border-warning');
+                        else if (nivel === 'FORTE') card.classList.add('border-success');
+                    }
+                });
+            }
+
+            function aplicarNivelSeguranca(nivel, forceUncheck) {
+                atualizarCardsPolitica(nivel);
+                if (!reqUpper || !reqNums || !reqSpec) return;
+
+                if (nivel === 'MEDIA') {
+                    reqUpper.checked = true;
+                    reqNums.checked  = true;
+                    if (forceUncheck) {
+                        reqSpec.checked = false;
+                    }
+                } else if (nivel === 'FORTE') {
+                    reqUpper.checked = true;
+                    reqNums.checked  = true;
+                    reqSpec.checked  = true;
+                } else if (nivel === 'FRACA' && forceUncheck) {
+                    reqUpper.checked = false;
+                    reqNums.checked  = false;
+                    reqSpec.checked  = false;
+                }
+            }
+
+            politicaRadios.forEach(function(radio) {
+                if (radio.checked) {
+                    aplicarNivelSeguranca(radio.value, false);
+                }
+                radio.addEventListener('change', function() {
+                    if (this.checked) {
+                        aplicarNivelSeguranca(this.value, true);
+                    }
+                });
+            });
         });
     </script>
 

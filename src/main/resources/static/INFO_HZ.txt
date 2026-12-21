@@ -1,13 +1,29 @@
-# HZ-Consultoria & Prestacao de Servicos
+===================================================================
+        KWANZA ERP - SISTEMA DE FACTURAÇÃO ELECTRÓNICA
+                 HZ Consultoria & Prestação de Serviços
+===================================================================
 
-A HZ Consultoria é uma empresa dedicada à transformação digital de negócios através de software inovador, seguro e eficiente.
+  CRIAÇÃO & ENGENHARIA DE SOFTWARE
+  -----------------------------------------------------------------
+  Engenheiro de Software : Sebastiao Mosse
+  Telefone / WhatsApp    : +244 934 068 121
+  -----------------------------------------------------------------
 
-## Sobre este Software:
-O sistema eFacturacao foi desenvolvido com as tecnologias mais robustas do mercado para garantir que a sua facturação esteja sempre em conformidade com as regras da AGT e que o seu stock esteja sob controlo total.
+Sobre a Empresa:
+A HZ Consultoria é uma empresa dedicada à transformação digital de
+negócios através de software inovador, seguro e eficiente.
 
-### Suporte Técnico e Parcerias:
-- Website: www.hzconsultoria.co.ao
-- Email: suporte@hzconsultoria.co.ao
-- Telefone: 934 068 121
+Sobre este Software:
+O sistema Kwanza ERP (eFacturação) foi concebido e desenvolvido pelo
+Engenheiro de Software Sebastiao Mosse com tecnologias robustas para
+garantir que a sua facturação esteja sempre em conformidade com as
+regras da AGT e que o seu stock esteja sob controlo total.
+
+Suporte Técnico, Vendas e Parcerias:
+- Engenheiro de Software : Sebastiao Mosse
+- Telefone / WhatsApp    : +244 934 068 121
+- Email                  : suporte@hzconsultoria.co.ao
+- Website                : www.hzconsultoria.co.ao
 
 Obrigado por escolher as nossas soluções!
+===================================================================

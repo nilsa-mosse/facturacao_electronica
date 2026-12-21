@@ -4,6 +4,7 @@ setlocal enabledelayedexpansion
 title Kwanza ERP - HZ Consultoria
 echo ===================================================================
 echo              INICIANDO O SISTEMA KWANZA ERP
+echo   Engenheiro de Software: Sebastiao Mosse ^| Tel: +244 934 068 121
 echo ===================================================================
 echo.
 echo Por favor, nao feche esta janela enquanto estiver a usar o sistema.

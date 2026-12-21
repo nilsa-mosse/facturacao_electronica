@@ -470,8 +470,22 @@ public class ConfiguracaoController {
         return "redirect:/configuracoes/geral?tab=seguranca";
     }
 
+    private void aplicarRegrasNivelSeguranca(ConfiguracaoSeguranca cfg) {
+        if (cfg == null || cfg.getPoliticaPassword() == null) return;
+        String nivel = cfg.getPoliticaPassword().trim().toUpperCase();
+        if ("MEDIA".equals(nivel)) {
+            cfg.setRequireUppercase(true);
+            cfg.setRequireNumbers(true);
+        } else if ("FORTE".equals(nivel)) {
+            cfg.setRequireUppercase(true);
+            cfg.setRequireNumbers(true);
+            cfg.setRequireSpecialChars(true);
+        }
+    }
+
     @PostMapping("/seguranca/salvar")
     public String salvarSeguranca(@ModelAttribute ConfiguracaoSeguranca cfg, RedirectAttributes ra) {
+        aplicarRegrasNivelSeguranca(cfg);
         Long empresaId = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.getCurrentEmpresaId();
         if (empresaId != null) {
             ConfiguracaoEmpresa config = configuracaoEmpresaService.obterConfiguracao(empresaId);
@@ -604,9 +618,12 @@ public class ConfiguracaoController {
             s.setRequireSpecialChars(config.isSegRequireSpecialChars());
             s.setIpWhitelist(config.getSegIpWhitelist());
             s.setLogAcessosAtivo(config.isSegLogAcessosAtivo());
+            aplicarRegrasNivelSeguranca(s);
             model.addAttribute("segurancaCfg", s);
         } else {
-            model.addAttribute("segurancaCfg", cfgService.getSeguranca());
+            ConfiguracaoSeguranca s = cfgService.getSeguranca();
+            aplicarRegrasNivelSeguranca(s);
+            model.addAttribute("segurancaCfg", s);
         }
 
         // Modo Restauração Config
@@ -792,20 +809,37 @@ public class ConfiguracaoController {
         return "redirect:/configuracoes/fiscais/retencoes";
     }
 
-    @GetMapping("/estabelecimentos")
-    public String estabelecimentos(Model model) {
+    private boolean carregarModeloEstabelecimentos(Model model, Estabelecimento formEstabelecimento, boolean showForm) {
         Long empresaId = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.getCurrentEmpresaId();
-        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
-                .getContext().getAuthentication();
-        boolean isSuperAdmin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"));
+        boolean isSuperAdmin = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.isSuperAdmin();
         if (isSuperAdmin) {
             model.addAttribute("estabelecimentos", estabelecimentoRepository.findAll());
             model.addAttribute("empresas", empresaRepository.findAll());
         } else {
             model.addAttribute("estabelecimentos", estabelecimentoRepository.findByEmpresa_Id(empresaId));
         }
-        model.addAttribute("novoEstabelecimento", new Estabelecimento());
+        model.addAttribute("novoEstabelecimento", formEstabelecimento);
         model.addAttribute("isSuperAdmin", isSuperAdmin);
+        model.addAttribute("showForm", showForm);
+        return isSuperAdmin;
+    }
+
+    @GetMapping("/estabelecimentos")
+    public String estabelecimentos(Model model) {
+        carregarModeloEstabelecimentos(model, new Estabelecimento(), false);
+        return "configuracoes/estabelecimentos";
+    }
+
+    @GetMapping("/estabelecimentos/editar/{id}")
+    public String editarEstabelecimento(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        Long currentEmpresaId = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.getCurrentEmpresaId();
+        boolean isSuperAdmin = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.isSuperAdmin();
+        Estabelecimento est = estabelecimentoRepository.findById(id).orElse(null);
+        if (est == null || (!isSuperAdmin && (est.getEmpresa() == null || !est.getEmpresa().getId().equals(currentEmpresaId)))) {
+            redirectAttributes.addFlashAttribute("erro", "Estabelecimento não encontrado ou sem permissão.");
+            return "redirect:/configuracoes/estabelecimentos";
+        }
+        carregarModeloEstabelecimentos(model, est, true);
         return "configuracoes/estabelecimentos";
     }
 
@@ -814,9 +848,19 @@ public class ConfiguracaoController {
             @RequestParam(value = "empresaSelecionadaId", required = false) Long empresaSelecionadaId,
             RedirectAttributes redirectAttributes) {
         Long currentEmpresaId = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.getCurrentEmpresaId();
-        org.springframework.security.core.Authentication auth = org.springframework.security.core.context.SecurityContextHolder
-                .getContext().getAuthentication();
-        boolean isSuperAdmin = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SUPERADMIN"));
+        boolean isSuperAdmin = ao.co.hzconsultoria.efacturacao.security.SecurityUtils.isSuperAdmin();
+
+        if (estabelecimento.getId() != null) {
+            Estabelecimento existente = estabelecimentoRepository.findById(estabelecimento.getId()).orElse(null);
+            if (existente != null && (isSuperAdmin || (existente.getEmpresa() != null
+                    && existente.getEmpresa().getId().equals(currentEmpresaId)))) {
+                estabelecimento.setVisivel(existente.getVisivel());
+                if (estabelecimento.getTelefone() == null) {
+                    estabelecimento.setTelefone(existente.getTelefone());
+                }
+            }
+        }
+
         Empresa empresa;
         if (isSuperAdmin && empresaSelecionadaId != null) {
             empresa = empresaRepository.findById(empresaSelecionadaId).orElse(null);

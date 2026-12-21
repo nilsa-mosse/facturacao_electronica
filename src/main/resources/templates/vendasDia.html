@@ -369,7 +369,7 @@
                 <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
                     <span class="hero-live-badge">
                         <span class="pulse-dot"></span> 
-                        <span th:text="${isHoje ? 'EM TEMPO REAL · HOJE' : 'HISTÓRICO DIÁRIO'}">EM TEMPO REAL · HOJE</span>
+                        <span th:text="${isHoje ? #messages.msg('vendas.dia.tempo_real') : #messages.msg('vendas.dia.historico')}">EM TEMPO REAL · HOJE</span>
                     </span>
                     <span th:if="${isHoje}" class="badge bg-success bg-opacity-25 border border-success border-opacity-50 text-white rounded-pill px-3 py-1" style="font-size:0.75rem; font-weight:700;">
                         <i class="fas fa-satellite-dish me-1 text-warning"></i> Ao Vivo
@@ -379,12 +379,12 @@
                     <span th:if="${variacaoPercentual >= 0}" class="badge-growth-up">
                         <i class="fas fa-arrow-trend-up"></i>
                         <span th:text="${'+' + #numbers.formatDecimal(variacaoPercentual, 1, 'POINT', 1, 'COMMA') + '%'}">+0,0%</span>
-                        <span style="opacity:0.8; font-weight:500;">vs ontem</span>
+                        <span style="opacity:0.8; font-weight:500;" th:text="#{vendas.dia.vs_ontem}">vs ontem</span>
                     </span>
                     <span th:if="${variacaoPercentual < 0}" class="badge-growth-down">
                         <i class="fas fa-arrow-trend-down"></i>
                         <span th:text="${#numbers.formatDecimal(variacaoPercentual, 1, 'POINT', 1, 'COMMA') + '%'}">-0,0%</span>
-                        <span style="opacity:0.8; font-weight:500;">vs ontem</span>
+                        <span style="opacity:0.8; font-weight:500;" th:text="#{vendas.dia.vs_ontem}">vs ontem</span>
                     </span>
                 </div>
 
@@ -393,7 +393,7 @@
                     Vendas de <span th:text="${dataSelFormatada}">04 de Novembro de 2026</span>
                 </h1>
                 <p class="mb-0 opacity-75" style="font-size: 0.92rem;">
-                    Acompanhamento contínuo de transações diárias, distribuição horária e meios de pagamento
+                    <span th:text="#{vendas.dia.subtitulo}">Acompanhamento contínuo de transações diárias, distribuição horária e meios de pagamento</span>
                 </p>
             </div>
 
@@ -402,7 +402,7 @@
                 
                 <div class="d-flex align-items-center gap-3">
                     <div th:if="${isHoje}" class="text-end">
-                        <small class="text-white-50 text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:1px;">Hora Actual</small>
+                        <small class="text-white-50 text-uppercase fw-bold" style="font-size:0.68rem; letter-spacing:1px;" th:text="#{vendas.dia.hora_actual}">Hora Actual</small>
                         <div class="realtime-clock-display" id="liveClock">--:--:--</div>
                     </div>
 
@@ -426,13 +426,13 @@
                 <!-- Action Links -->
                 <div class="d-flex align-items-center gap-2">
                     <a th:unless="${isHoje}" th:href="@{/dashboard/vendas-dia}" class="btn-hero-action">
-                        <i class="fas fa-calendar-day"></i> Ver Hoje
+                        <i class="fas fa-calendar-day"></i> <span th:text="#{vendas.dia.hoje}">Ver Hoje</span>
                     </a>
                     <a th:href="@{/dashboard}" class="btn-hero-action">
-                        <i class="fas fa-th-large"></i> Dashboard
+                        <i class="fas fa-th-large"></i> <span th:text="#{comum.voltar_dashboard}">Dashboard</span>
                     </a>
                     <button type="button" onclick="window.print()" class="btn-hero-action" title="Imprimir Relatório">
-                        <i class="fas fa-print"></i> Imprimir
+                        <i class="fas fa-print"></i> <span th:text="#{comum.imprimir}">Imprimir</span>
                     </button>
                     <a th:href="@{/dashboard/vendas-dia(data=${dataSel})}" class="btn-hero-action" title="Atualizar">
                         <i class="fas fa-sync-alt"></i>
@@ -451,11 +451,11 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-1">
             <div class="kpi-card kpi-net">
                 <div class="kpi-icon-box"><i class="fas fa-coins"></i></div>
-                <div class="kpi-label">Receita Líquida</div>
+                <div class="kpi-label" th:text="#{receita.receita_liquida}">Receita Líquida</div>
                 <div class="kpi-val" id="kpiNetVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Sem IVA incluído</span>
-                    <span class="badge bg-light text-success fw-bold" style="font-size:0.68rem;">Base Real</span>
+                    <span th:text="#{receita.sem_iva}">Sem IVA incluído</span>
+                    <span class="badge bg-light text-success fw-bold" style="font-size:0.68rem;" th:text="#{receita.base_real}">Base Real</span>
                 </div>
                 <div class="kpi-progress-track">
                     <div class="kpi-progress-bar" id="barNet" style="background:linear-gradient(90deg, #10b981, #06b6d4); width:0%;"></div>
@@ -467,11 +467,11 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-2">
             <div class="kpi-card kpi-gross">
                 <div class="kpi-icon-box"><i class="fas fa-receipt"></i></div>
-                <div class="kpi-label">Faturamento Bruto</div>
+                <div class="kpi-label" th:text="#{receita.faturamento_bruto}">Faturamento Bruto</div>
                 <div class="kpi-val" id="kpiGrossVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Total com impostos</span>
-                    <span class="badge bg-light text-info fw-bold" style="font-size:0.68rem;">Total Geral</span>
+                    <span th:text="#{receita.com_impostos}">Total com impostos</span>
+                    <span class="badge bg-light text-info fw-bold" style="font-size:0.68rem;" th:text="#{receita.total_geral}">Total Geral</span>
                 </div>
                 <div class="kpi-progress-track">
                     <div class="kpi-progress-bar" style="background:linear-gradient(90deg, #0284c7, #38bdf8); width:100%;"></div>
@@ -486,7 +486,7 @@
                 <div class="kpi-label" th:text="#{financeiro.iva_coletado}">IVA Coletado</div>
                 <div class="kpi-val" id="kpiIvaVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Retenção fiscal</span>
+                    <span th:text="#{receita.retencao_fiscal}">Retenção fiscal</span>
                     <span class="badge bg-light text-warning fw-bold" style="font-size:0.68rem;">AGT</span>
                 </div>
                 <div class="kpi-progress-track">
@@ -499,11 +499,11 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-1">
             <div class="kpi-card kpi-ticket">
                 <div class="kpi-icon-box"><i class="fas fa-chart-line"></i></div>
-                <div class="kpi-label">Ticket Médio</div>
+                <div class="kpi-label" th:text="#{dashboard.ticket_medio}">Ticket Médio</div>
                 <div class="kpi-val" id="kpiTicketVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Média por transação</span>
-                    <span class="badge bg-light text-primary fw-bold" style="font-size:0.68rem;">Média</span>
+                    <span th:text="#{receita.media_por_venda}">Média por transação</span>
+                    <span class="badge bg-light text-primary fw-bold" style="font-size:0.68rem;" th:text="#{dashboard.ticket_medio}">Média</span>
                 </div>
                 <div class="kpi-progress-track">
                     <div class="kpi-progress-bar" style="background:linear-gradient(90deg, #8b5cf6, #6366f1); width:75%;"></div>
@@ -515,7 +515,7 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-2">
             <div class="kpi-card kpi-count">
                 <div class="kpi-icon-box"><i class="fas fa-shopping-cart"></i></div>
-                <div class="kpi-label">Total de Vendas</div>
+                <div class="kpi-label" th:text="#{vendas.dia.total_vendas}">Total de Vendas</div>
                 <div class="kpi-val" id="kpiCountVal">—</div>
                 <div class="kpi-sub">
                     <span class="text-success fw-bold" th:text="${totalPagas + ' pagas'}">0 pagas</span>
@@ -531,11 +531,11 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-3">
             <div class="kpi-card kpi-max">
                 <div class="kpi-icon-box"><i class="fas fa-trophy"></i></div>
-                <div class="kpi-label">Maior Venda</div>
+                <div class="kpi-label" th:text="#{receita.maior_venda}">Maior Venda</div>
                 <div class="kpi-val" id="kpiMaxVal">— Kz</div>
                 <div class="kpi-sub">
                     <span>Pico do dia</span>
-                    <span class="badge bg-light text-danger fw-bold" style="font-size:0.68rem;">Recorde</span>
+                    <span class="badge bg-light text-danger fw-bold" style="font-size:0.68rem;" th:text="#{receita.recorde}">Recorde</span>
                 </div>
                 <div class="kpi-progress-track">
                     <div class="kpi-progress-bar" style="background:linear-gradient(90deg, #ec4899, #f43f5e); width:85%;"></div>
@@ -554,15 +554,15 @@
             <div class="content-panel h-100">
                 <div class="panel-head">
                     <div>
-                        <h5><i class="fas fa-clock text-success"></i> Distribuição Horária de Vendas</h5>
-                        <p class="panel-subtitle">Intensidade do faturamento por hora do dia</p>
+                        <h5><i class="fas fa-clock text-success"></i> <span th:text="#{vendas.dia.vendas_hora}">Distribuição Horária de Vendas</span></h5>
+                        <p class="panel-subtitle" th:text="#{dashboard.volume_horario}">Intensidade do faturamento por hora do dia</p>
                     </div>
                     <div class="btn-group btn-group-sm" role="group">
                         <button type="button" class="btn btn-outline-success active" id="btnHArea" onclick="switchHourlyType('line')">
-                            <i class="fas fa-chart-area me-1"></i> Linha
+                            <i class="fas fa-chart-area me-1"></i> <span th:text="#{comum.chart.linha}">Linha</span>
                         </button>
                         <button type="button" class="btn btn-outline-success" id="btnHBar" onclick="switchHourlyType('bar')">
-                            <i class="fas fa-chart-bar me-1"></i> Barras
+                            <i class="fas fa-chart-bar me-1"></i> <span th:text="#{comum.chart.barras}">Barras</span>
                         </button>
                     </div>
                 </div>
@@ -577,8 +577,8 @@
             <div class="content-panel h-100">
                 <div class="panel-head">
                     <div>
-                        <h5><i class="fas fa-credit-card text-info"></i> Meios de Pagamento</h5>
-                        <p class="panel-subtitle">Formas de liquidação no dia</p>
+                        <h5><i class="fas fa-credit-card text-info"></i> <span th:text="#{dashboard.pagamentos}">Meios de Pagamento</span></h5>
+                        <p class="panel-subtitle" th:text="#{dashboard.distribuicao_pagamento}">Formas de liquidação no dia</p>
                     </div>
                 </div>
                 <div class="chart-doughnut-box">
@@ -596,32 +596,32 @@
         
         <div class="panel-head">
             <div>
-                <h5><i class="fas fa-list-check text-success"></i> Transações do Dia</h5>
-                <p class="panel-subtitle" id="tableCountLabel">A carregar listagem…</p>
+                <h5><i class="fas fa-list-check text-success"></i> <span th:text="#{vendas.dia.transacoes_titulo}">Transações do Dia</span></h5>
+                <p class="panel-subtitle" id="tableCountLabel" th:text="#{comum.carregando}">A carregar listagem…</p>
             </div>
             
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <!-- Status Pills -->
-                <button class="filter-pill active" onclick="applyStatusFilter(this, 'all')">Todas</button>
-                <button class="filter-pill" onclick="applyStatusFilter(this, 'PAGA')">Pagas</button>
-                <button class="filter-pill" onclick="applyStatusFilter(this, 'EMITIDA')">Emitidas</button>
-                <button class="filter-pill" onclick="applyStatusFilter(this, 'CANCELADA')">Canceladas</button>
+                <button class="filter-pill active" onclick="applyStatusFilter(this, 'all')" th:text="#{comum.todas}">Todas</button>
+                <button class="filter-pill" onclick="applyStatusFilter(this, 'PAGA')" th:text="#{comum.pagas}">Pagas</button>
+                <button class="filter-pill" onclick="applyStatusFilter(this, 'EMITIDA')" th:text="#{comum.emitidas}">Emitidas</button>
+                <button class="filter-pill" onclick="applyStatusFilter(this, 'CANCELADA')" th:text="#{comum.canceladas}">Canceladas</button>
 
                 <!-- Export Dropdown -->
                 <div class="dropdown">
                     <button class="btn-export-drop dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                        <i class="fas fa-cloud-arrow-down text-success"></i> Exportar
+                        <i class="fas fa-cloud-arrow-down text-success"></i> <span th:text="#{comum.exportar}">Exportar</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 p-2">
-                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpCopy"><i class="fas fa-copy me-2 text-primary"></i> Copiar Dados</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpCopy"><i class="fas fa-copy me-2 text-primary"></i> <span th:text="#{comum.copiar_dados}">Copiar Dados</span></a></li>
                         <li><hr class="dropdown-divider my-1"></li>
-                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpExcel"><i class="fas fa-file-excel me-2 text-success"></i> Excel (.xlsx)</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpCSV"><i class="fas fa-file-csv me-2 text-info"></i> CSV (.csv)</a></li>
-                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpPDF"><i class="fas fa-file-pdf me-2 text-danger"></i> PDF Relatório</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpExcel"><i class="fas fa-file-excel me-2 text-success"></i> <span th:text="#{comum.export.excel}">Excel (.xlsx)</span></a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpCSV"><i class="fas fa-file-csv me-2 text-info"></i> <span th:text="#{comum.export.csv}">CSV (.csv)</span></a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpPDF"><i class="fas fa-file-pdf me-2 text-danger"></i> <span th:text="#{comum.export.pdf}">PDF Relatório</span></a></li>
                         <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpJSON"><i class="fas fa-code me-2 text-dark"></i> JSON Data</a></li>
                         <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpXML"><i class="fas fa-file-code me-2 text-warning"></i> XML</a></li>
                         <li><hr class="dropdown-divider my-1"></li>
-                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpPrint"><i class="fas fa-print me-2 text-secondary"></i> Imprimir Tabela</a></li>
+                        <li><a class="dropdown-item rounded-3 py-2" href="javascript:void(0)" id="btnExpPrint"><i class="fas fa-print me-2 text-secondary"></i> <span th:text="#{comum.imprimir_tabela}">Imprimir Tabela</span></a></li>
                     </ul>
                 </div>
 
@@ -645,14 +645,14 @@
                    th:data-lang-url="@{/plugins/datatables/i18n/pt-PT.json}">
                 <thead>
                     <tr>
-                        <th class="ps-4">Referência / Doc</th>
-                        <th>Cliente</th>
-                        <th>Hora</th>
-                        <th>Forma de Pagamento</th>
-                        <th>Status</th>
-                        <th class="text-end">IVA</th>
-                        <th class="text-end">Total</th>
-                        <th class="text-end pe-4" data-orderable="false">Ação</th>
+                        <th class="ps-4" th:text="#{receita.col.referencia}">Referência / Doc</th>
+                        <th th:text="#{receita.col.cliente}">Cliente</th>
+                        <th th:text="#{vendas.dia.col.hora}">Hora</th>
+                        <th th:text="#{receita.col.pagamento}">Forma de Pagamento</th>
+                        <th th:text="#{receita.col.status}">Status</th>
+                        <th class="text-end" th:text="#{receita.col.iva}">IVA</th>
+                        <th class="text-end" th:text="#{vendas.dia.col.total}">Total</th>
+                        <th class="text-end pe-4" data-orderable="false" th:text="#{receita.col.acao}">Ação</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -707,7 +707,7 @@
                             <span class="pay-badge"
                                   th:classappend="${venda.formaPagamento != null && venda.formaPagamento.toUpperCase().contains('TPA') ? 'pay-multicaixa' : (venda.formaPagamento != null && venda.formaPagamento.toUpperCase().contains('CASH') ? 'pay-cash' : 'pay-transfer')}">
                                 <i th:class="${venda.formaPagamento != null && venda.formaPagamento.toUpperCase().contains('TPA') ? 'fas fa-credit-card' : (venda.formaPagamento != null && venda.formaPagamento.toUpperCase().contains('CASH') ? 'fas fa-money-bill-wave' : 'fas fa-building-columns')}"></i>
-                                <span th:text="${venda.formaPagamento != null ? venda.formaPagamento : 'Não Especificado'}">CASH</span>
+                                <span th:text="${venda.formaPagamento != null ? venda.formaPagamento : #messages.msg('pagamento.nao_especificado')}">CASH</span>
                             </span>
                         </td>
 
@@ -742,11 +742,11 @@
                             <div th:if="${faturasMap.containsKey(venda.id)}" class="d-flex justify-content-end">
                                 <a th:href="@{'/uploads/faturas/' + ${faturasMap.get(venda.id)} + '.pdf'}"
                                    target="_blank" class="btn-pdf-doc" title="Visualizar Documento">
-                                    <i class="fas fa-file-pdf"></i> Factura
+                                    <i class="fas fa-file-pdf"></i> <span th:text="#{comum.factura}">Factura</span>
                                 </a>
                             </div>
                             <div th:unless="${faturasMap.containsKey(venda.id)}">
-                                <span class="no-doc-tag">Sem Doc.</span>
+                                <span class="no-doc-tag" th:text="#{comum.sem_doc}">Sem Doc.</span>
                             </div>
                         </td>
 
@@ -759,8 +759,8 @@
                 <div style="font-size: 3.5rem; color:#cbd5e1; margin-bottom:1rem;">
                     <i class="fas fa-store-slash"></i>
                 </div>
-                <h5 class="fw-bold text-secondary">Nenhuma venda encontrada para esta data</h5>
-                <p class="text-muted" style="font-size:0.88rem;">Tente selecionar outro dia ou aguarde novos registos.</p>
+                <h5 class="fw-bold text-secondary" th:text="#{vendas.dia.sem_vendas}">Nenhuma venda encontrada para esta data</h5>
+                <p class="text-muted" style="font-size:0.88rem;" th:text="#{vendas.dia.sem_vendas_desc}">Tente selecionar outro dia ou aguarde novos registos.</p>
             </div>
         </div>
 

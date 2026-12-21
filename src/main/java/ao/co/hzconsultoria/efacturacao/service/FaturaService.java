@@ -548,7 +548,7 @@ public class FaturaService {
     }
 
     public void gerarPdfFatura(Fatura fatura) {
-        gerarPdfFatura(fatura, new Locale("pt"));
+        gerarPdfFatura(fatura, LocaleContextHolder.getLocale());
     }
 
     public void gerarPdfReciboPagamentoRC(Fatura fatura, Locale locale) {
@@ -826,11 +826,13 @@ public class FaturaService {
                             subtotalGeral += subtotal;
                             totalIva += valorIvaItem;
 
+                            double precoItem = item.getPreco() != null ? item.getPreco() : 0.0;
+                            double qtdItem = item.getQuantidade() != null ? item.getQuantidade() : 0.0;
                             String nomeProd = item.getProduto() != null ? item.getProduto().getNome() : "Produto N/A";
                             table.addCell(modernCell(nomeProd, normal, Element.ALIGN_LEFT, currentBg, borderColor));
-                            table.addCell(modernCell(String.valueOf(item.getQuantidade()), normal, Element.ALIGN_CENTER,
+                            table.addCell(modernCell(String.valueOf(qtdItem), normal, Element.ALIGN_CENTER,
                                     currentBg, borderColor));
-                            table.addCell(modernCell(df.format(item.getPreco()), normal, Element.ALIGN_RIGHT, currentBg,
+                            table.addCell(modernCell(df.format(precoItem), normal, Element.ALIGN_RIGHT, currentBg,
                                     borderColor));
                             table.addCell(modernCell(df.format(percIva) + "%", normal, Element.ALIGN_CENTER, currentBg,
                                     borderColor));
@@ -851,11 +853,14 @@ public class FaturaService {
                         subtotalGeral += subtotal;
                         totalIva += valorIvaItem;
 
+                        double precoItem = item.getPreco() != null ? item.getPreco() : 0.0;
+                        int qtdItem = item.getQuantidade() != null ? item.getQuantidade() : 0;
+                        String nomeProd = item.getNomeProduto() != null ? item.getNomeProduto() : "Artigo";
                         table.addCell(
-                                modernCell(item.getNomeProduto(), normal, Element.ALIGN_LEFT, currentBg, borderColor));
-                        table.addCell(modernCell(String.valueOf(item.getQuantidade()), normal, Element.ALIGN_CENTER,
+                                modernCell(nomeProd, normal, Element.ALIGN_LEFT, currentBg, borderColor));
+                        table.addCell(modernCell(String.valueOf(qtdItem), normal, Element.ALIGN_CENTER,
                                 currentBg, borderColor));
-                        table.addCell(modernCell(df.format(item.getPreco()), normal, Element.ALIGN_RIGHT, currentBg,
+                        table.addCell(modernCell(df.format(precoItem), normal, Element.ALIGN_RIGHT, currentBg,
                                 borderColor));
                         table.addCell(modernCell(df.format(percIva) + "%", normal, Element.ALIGN_CENTER, currentBg,
                                 borderColor));

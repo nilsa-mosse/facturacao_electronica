@@ -80,7 +80,11 @@ public class AcessoModuloInterceptor implements HandlerInterceptor {
             Optional<PermissaoModulo> perm = permissaoRepo.findByModuloAndUsuario_Id(modulo, userId);
             if (perm.isPresent() && !perm.get().isAtivo()) {
                 String redirectPath = isAdmin ? "/dashboard" : "/home";
-                response.sendRedirect(redirectPath + "?error=access_denied&module=" + modulo);
+                if (uri.startsWith(redirectPath)) {
+                    response.sendRedirect("/acesso-negado?endpoint=" + java.net.URLEncoder.encode(uri, "UTF-8"));
+                } else {
+                    response.sendRedirect(redirectPath + "?error=access_denied&module=" + modulo);
+                }
                 return false;
             }
         }

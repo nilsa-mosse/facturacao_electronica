@@ -40,15 +40,18 @@ public class DashboardService {
     private DevolucaoRepository devolucaoRepository;
 
     public List<ProdutoMaisVendidoDTO> getProdutosMaisVendidos(Long empresaId, int limite) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         Map<String, ProdutoMaisVendidoDTO> mapa = new HashMap<>();
         for (Compra compra : compras) {
             if (compra.getItens() != null) {
                 for (ItemCompra item : compra.getItens()) {
                     String nome = item.getNomeProduto();
-                    if (nome == null) continue;
+                    if (nome == null)
+                        continue;
                     ProdutoMaisVendidoDTO dto = mapa.getOrDefault(nome, new ProdutoMaisVendidoDTO(nome, 0));
-                    dto.setQuantidadeVendida(dto.getQuantidadeVendida() + (item.getQuantidade() != null ? item.getQuantidade() : 0));
+                    dto.setQuantidadeVendida(
+                            dto.getQuantidadeVendida() + (item.getQuantidade() != null ? item.getQuantidade() : 0));
                     mapa.put(nome, dto);
                 }
             }
@@ -59,9 +62,9 @@ public class DashboardService {
                 .collect(Collectors.toList());
     }
 
-    public Map<String, Integer> getVendasUltimos30Dias(Long empresaId) 
-    {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+    public Map<String, Integer> getVendasUltimos30Dias(Long empresaId) {
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         Map<String, Integer> vendasPorDia = new LinkedHashMap<>();
         java.time.LocalDate hoje = java.time.LocalDate.now();
         for (int i = 29; i >= 0; i--) {
@@ -81,7 +84,8 @@ public class DashboardService {
     }
 
     public int getVendasDia(Long empresaId) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         int total = 0;
         for (Compra compra : compras) {
@@ -93,30 +97,35 @@ public class DashboardService {
     }
 
     public double getReceitaDia(Long empresaId) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         double receita = 0.0;
         for (Compra compra : compras) {
-            if (compra.getDataCompra() != null && compra.getDataCompra().toLocalDate().equals(hoje) && !"CANCELADA".equalsIgnoreCase(compra.getStatus())) {
+            if (compra.getDataCompra() != null && compra.getDataCompra().toLocalDate().equals(hoje)
+                    && !"CANCELADA".equalsIgnoreCase(compra.getStatus())) {
                 double total = (compra.getTotal() != null ? compra.getTotal() : 0.0);
                 receita += total;
             }
         }
-        
+
         // Subtrair devoluções do dia
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         for (Devolucao d : devolucoes) {
             if (d.getDataDevolucao() != null && d.getDataDevolucao().toLocalDate().equals(hoje)) {
-                double totalDevolucao = (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0);
+                double totalDevolucao = (d.getTotal() != null ? d.getTotal() : 0.0)
+                        + (d.getIva() != null ? d.getIva() : 0.0);
                 receita -= totalDevolucao;
             }
         }
-        
+
         return receita;
     }
 
     public double getTotalIvaMes(Long empresaId) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         int mesAtual = hoje.getMonthValue();
         int anoAtual = hoje.getYear();
@@ -129,9 +138,10 @@ public class DashboardService {
                 }
             }
         }
-        
+
         // Subtrair IVA de devoluções (Notas de Crédito)
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         for (Devolucao d : devolucoes) {
             if (d.getDataDevolucao() != null) {
                 java.time.LocalDate data = d.getDataDevolucao().toLocalDate();
@@ -140,12 +150,13 @@ public class DashboardService {
                 }
             }
         }
-        
+
         return totalIva;
     }
 
     public long getTotalFacturasMes(Long empresaId) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         int mesAtual = hoje.getMonthValue();
         int anoAtual = hoje.getYear();
@@ -170,7 +181,8 @@ public class DashboardService {
     }
 
     public long getTotalPendentes(Long empresaId) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         return faturas.stream().filter(f -> "PENDENTE".equalsIgnoreCase(f.getStatus())).count();
     }
 
@@ -185,12 +197,12 @@ public class DashboardService {
         List<Compra> vendasDoMes = getComprasDoMes(empresaId);
         double receitaMensal = 0.0;
         double cogs = 0.0;
-        
+
         for (Compra compra : vendasDoMes) {
             if (!"CANCELADA".equalsIgnoreCase(compra.getStatus())) {
                 double total = (compra.getTotal() != null ? compra.getTotal() : 0.0);
                 receitaMensal += total;
-                
+
                 if (compra.getItens() != null) {
                     for (ItemCompra item : compra.getItens()) {
                         double precoCompra = 0.0;
@@ -204,11 +216,14 @@ public class DashboardService {
         }
 
         double totalDevolucoes = 0.0;
-        List<Devolucao> devolucoesMes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+        List<Devolucao> devolucoesMes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         for (Devolucao d : devolucoesMes) {
-            if (d.getDataDevolucao() != null && d.getDataDevolucao().toLocalDate().getMonthValue() == hoje.getMonthValue()) {
-                totalDevolucoes += (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0);
+            if (d.getDataDevolucao() != null
+                    && d.getDataDevolucao().toLocalDate().getMonthValue() == hoje.getMonthValue()) {
+                totalDevolucoes += (d.getTotal() != null ? d.getTotal() : 0.0)
+                        + (d.getIva() != null ? d.getIva() : 0.0);
             }
         }
 
@@ -216,15 +231,22 @@ public class DashboardService {
     }
 
     public double getLucroTotal(Long empresaId) {
-        List<Compra> todasCompras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> todasCompras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         double receitaTotal = todasCompras.stream()
                 .filter(c -> !"CANCELADA".equalsIgnoreCase(c.getStatus()))
                 .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0))
                 .sum();
-        
-        double totalDevolucoes = (empresaId == null) ? devolucaoRepository.findAll().stream().mapToDouble(d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0)).sum()
-                                                   : devolucaoRepository.findByEmpresa_Id(empresaId).stream().mapToDouble(d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0)).sum();
-        
+
+        double totalDevolucoes = (empresaId == null)
+                ? devolucaoRepository.findAll().stream()
+                        .mapToDouble(d -> (d.getTotal() != null ? d.getTotal() : 0.0)
+                                + (d.getIva() != null ? d.getIva() : 0.0))
+                        .sum()
+                : devolucaoRepository.findByEmpresa_Id(empresaId).stream().mapToDouble(
+                        d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0))
+                        .sum();
+
         double despesasTotais = despesaRepository.findAll().stream()
                 .filter(d -> d.getEmpresa() == null || (empresaId != null && d.getEmpresa().getId().equals(empresaId)))
                 .mapToDouble(d -> d.getValor() != null ? d.getValor() : 0.0)
@@ -233,13 +255,13 @@ public class DashboardService {
     }
 
     public long getTotalMovimentos(Long empresaId) {
-        long vendasCount = (empresaId == null) ? compraRepository.count() : compraRepository.findByEmpresa_Id(empresaId).size();
+        long vendasCount = (empresaId == null) ? compraRepository.count()
+                : compraRepository.findByEmpresa_Id(empresaId).size();
         long despesasCount = despesaRepository.findAll().stream()
                 .filter(d -> d.getEmpresa() == null || (empresaId != null && d.getEmpresa().getId().equals(empresaId)))
                 .count();
         return vendasCount + despesasCount;
     }
-
 
     public double getDespesasMensais(Long empresaId) {
         java.time.LocalDate hoje = java.time.LocalDate.now();
@@ -250,8 +272,8 @@ public class DashboardService {
                 .collect(Collectors.toList());
         List<Despesa> despesas = todasDespesas.stream()
                 .filter(d -> d.getDataDespesa() != null
-                    && !d.getDataDespesa().isBefore(inicio)
-                    && !d.getDataDespesa().isAfter(fim))
+                        && !d.getDataDespesa().isBefore(inicio)
+                        && !d.getDataDespesa().isAfter(fim))
                 .collect(Collectors.toList());
         return despesas.stream().mapToDouble(d -> d.getValor() != null ? d.getValor() : 0.0).sum();
     }
@@ -272,25 +294,33 @@ public class DashboardService {
             java.time.LocalDate fim = mes.withDayOfMonth(mes.lengthOfMonth());
 
             // Receitas (Vendas Brutas - Devoluções Brutas)
-            List<Compra> comprasMes = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+            List<Compra> comprasMes = (empresaId == null) ? compraRepository.findAll()
+                    : compraRepository.findByEmpresa_Id(empresaId);
             double receitaMesVal = comprasMes.stream()
-                .filter(c -> c.getDataCompra() != null && !"CANCELADA".equalsIgnoreCase(c.getStatus()) && !c.getDataCompra().toLocalDate().isBefore(inicio) && !c.getDataCompra().toLocalDate().isAfter(fim))
-                .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0)).sum();
-            
-            List<Devolucao> devolucoesMesChart = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+                    .filter(c -> c.getDataCompra() != null && !"CANCELADA".equalsIgnoreCase(c.getStatus())
+                            && !c.getDataCompra().toLocalDate().isBefore(inicio)
+                            && !c.getDataCompra().toLocalDate().isAfter(fim))
+                    .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0)).sum();
+
+            List<Devolucao> devolucoesMesChart = (empresaId == null) ? devolucaoRepository.findAll()
+                    : devolucaoRepository.findByEmpresa_Id(empresaId);
             double devolucoesMesVal = devolucoesMesChart.stream()
-                .filter(d -> d.getDataDevolucao() != null && !d.getDataDevolucao().toLocalDate().isBefore(inicio) && !d.getDataDevolucao().toLocalDate().isAfter(fim))
-                .mapToDouble(d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0)).sum();
-            
+                    .filter(d -> d.getDataDevolucao() != null && !d.getDataDevolucao().toLocalDate().isBefore(inicio)
+                            && !d.getDataDevolucao().toLocalDate().isAfter(fim))
+                    .mapToDouble(
+                            d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0))
+                    .sum();
+
             receitas.add(receitaMesVal - devolucoesMesVal);
 
             // Despesas
             List<Despesa> despesasMes = despesaRepository.findAll().stream()
-                .filter(d -> (d.getEmpresa() == null || (empresaId != null && d.getEmpresa().getId().equals(empresaId)))
-                    && d.getDataDespesa() != null
-                    && !d.getDataDespesa().isBefore(inicio)
-                    && !d.getDataDespesa().isAfter(fim))
-                .collect(Collectors.toList());
+                    .filter(d -> (d.getEmpresa() == null
+                            || (empresaId != null && d.getEmpresa().getId().equals(empresaId)))
+                            && d.getDataDespesa() != null
+                            && !d.getDataDespesa().isBefore(inicio)
+                            && !d.getDataDespesa().isAfter(fim))
+                    .collect(Collectors.toList());
             despesasValues.add(despesasMes.stream().mapToDouble(d -> d.getValor() != null ? d.getValor() : 0.0).sum());
         }
 
@@ -309,20 +339,25 @@ public class DashboardService {
         List<Integer> passado = new ArrayList<>();
         List<String> labels = new ArrayList<>();
 
-        List<Compra> comprasDaEmpresa = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> comprasDaEmpresa = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
 
         for (int i = 1; i <= 31; i++) {
             labels.add(String.valueOf(i));
             final int dia = i;
-            
+
             long countAtual = comprasDaEmpresa.stream()
-                .filter(c -> c.getDataCompra() != null && c.getDataCompra().toLocalDate().getMonthValue() == hoje.getMonthValue() && c.getDataCompra().toLocalDate().getDayOfMonth() == dia)
-                .count();
+                    .filter(c -> c.getDataCompra() != null
+                            && c.getDataCompra().toLocalDate().getMonthValue() == hoje.getMonthValue()
+                            && c.getDataCompra().toLocalDate().getDayOfMonth() == dia)
+                    .count();
             atual.add((int) countAtual);
 
             long countPassado = comprasDaEmpresa.stream()
-                .filter(c -> c.getDataCompra() != null && c.getDataCompra().toLocalDate().getMonthValue() == mesPassado.getMonthValue() && c.getDataCompra().toLocalDate().getDayOfMonth() == dia)
-                .count();
+                    .filter(c -> c.getDataCompra() != null
+                            && c.getDataCompra().toLocalDate().getMonthValue() == mesPassado.getMonthValue()
+                            && c.getDataCompra().toLocalDate().getDayOfMonth() == dia)
+                    .count();
             passado.add((int) countPassado);
         }
 
@@ -333,22 +368,25 @@ public class DashboardService {
     }
 
     public Map<String, Long> getVendasPorLocalizacao(Long empresaId) {
-        List<Cliente> clientes = (empresaId == null) ? clienteRepository.findAll() : clienteRepository.findByEmpresa_Id(empresaId);
+        List<Cliente> clientes = (empresaId == null) ? clienteRepository.findAll()
+                : clienteRepository.findByEmpresa_Id(empresaId);
         Map<String, Long> localizacoes = clientes.stream()
-            .filter(c -> c.getEndereco() != null && !c.getEndereco().isEmpty())
-            .map(c -> {
-                String end = c.getEndereco().split(",")[0].split(" ")[0].trim();
-                return end.substring(0, 1).toUpperCase() + end.substring(1).toLowerCase();
-            })
-            .collect(Collectors.groupingBy(s -> s, Collectors.counting()));
+                .filter(c -> c.getEndereco() != null && !c.getEndereco().isEmpty())
+                .map(c -> {
+                    String end = c.getEndereco().split(",")[0].split(" ")[0].trim();
+                    return end.substring(0, 1).toUpperCase() + end.substring(1).toLowerCase();
+                })
+                .collect(Collectors.groupingBy(s -> s, Collectors.counting()));
         return localizacoes;
     }
 
     public Map<Integer, Long> getHorariosPicoVendas(Long empresaId) {
         Map<Integer, Long> pico = new TreeMap<>();
-        for (int i = 0; i < 24; i++) pico.put(i, 0L);
+        for (int i = 0; i < 24; i++)
+            pico.put(i, 0L);
 
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         for (Compra c : compras) {
             if (c.getDataCompra() != null) {
                 int hora = c.getDataCompra().getHour();
@@ -359,7 +397,8 @@ public class DashboardService {
     }
 
     public double getReceitaMensal(Long empresaId) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         int mesAtual = hoje.getMonthValue();
         int anoAtual = hoje.getYear();
@@ -373,29 +412,33 @@ public class DashboardService {
                 }
             }
         }
-        
+
         // Subtrair devoluções do mês
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         for (Devolucao d : devolucoes) {
             if (d.getDataDevolucao() != null) {
                 java.time.LocalDate data = d.getDataDevolucao().toLocalDate();
                 if (data.getMonthValue() == mesAtual && data.getYear() == anoAtual) {
-                    double totalDevolucao = (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0);
+                    double totalDevolucao = (d.getTotal() != null ? d.getTotal() : 0.0)
+                            + (d.getIva() != null ? d.getIva() : 0.0);
                     receita -= totalDevolucao;
                 }
             }
         }
-        
+
         return receita;
     }
 
     public List<Produto> getProdutosEstoqueBaixo(Long empresaId, int limiteEstoque) {
-        // Agora usamos a query optimizada do repositório que já trata o limite de risco (5) quando o mínimo é 0
+        // Agora usamos a query optimizada do repositório que já trata o limite de risco
+        // (5) quando o mínimo é 0
         return produtoRepository.findProdutosComStockBaixo(empresaId);
     }
 
     public List<Compra> getComprasDoDia(Long empresaId) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         List<Compra> vendasDoDia = new ArrayList<>();
         for (Compra compra : compras) {
@@ -407,9 +450,11 @@ public class DashboardService {
     }
 
     public List<Compra> getComprasPorData(Long empresaId, java.time.LocalDate data) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         List<Compra> vendasDoDia = new ArrayList<>();
-        if (data == null) return vendasDoDia;
+        if (data == null)
+            return vendasDoDia;
         for (Compra compra : compras) {
             if (compra.getDataCompra() != null && compra.getDataCompra().toLocalDate().equals(data)) {
                 vendasDoDia.add(compra);
@@ -419,7 +464,8 @@ public class DashboardService {
     }
 
     public List<Compra> getComprasDoMes(Long empresaId) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         int mesAtual = hoje.getMonthValue();
         int anoAtual = hoje.getYear();
@@ -436,7 +482,8 @@ public class DashboardService {
     }
 
     public List<Compra> getComprasDoMesEAno(Long empresaId, int mes, int ano) {
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         List<Compra> vendasDoMes = new ArrayList<>();
         for (Compra compra : compras) {
             if (compra.getDataCompra() != null) {
@@ -457,9 +504,11 @@ public class DashboardService {
                 if (compra.getItens() != null) {
                     for (ItemCompra item : compra.getItens()) {
                         String nome = item.getNomeProduto();
-                        if (nome == null) continue;
+                        if (nome == null)
+                            continue;
                         ProdutoMaisVendidoDTO dto = mapa.getOrDefault(nome, new ProdutoMaisVendidoDTO(nome, 0));
-                        dto.setQuantidadeVendida(dto.getQuantidadeVendida() + (item.getQuantidade() != null ? item.getQuantidade() : 0));
+                        dto.setQuantidadeVendida(
+                                dto.getQuantidadeVendida() + (item.getQuantidade() != null ? item.getQuantidade() : 0));
                         mapa.put(nome, dto);
                     }
                 }
@@ -473,17 +522,19 @@ public class DashboardService {
 
     public long getVendasTotaisMes(Long empresaId) {
         long vendasCount = getComprasDoMes(empresaId).size();
-        
+
         // Subtrair contagem de devoluções do mês
         long devolucoesCount = 0;
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         java.time.LocalDate hoje = java.time.LocalDate.now();
         for (Devolucao d : devolucoes) {
-            if (d.getDataDevolucao() != null && d.getDataDevolucao().toLocalDate().getMonthValue() == hoje.getMonthValue()) {
+            if (d.getDataDevolucao() != null
+                    && d.getDataDevolucao().toLocalDate().getMonthValue() == hoje.getMonthValue()) {
                 devolucoesCount++;
             }
         }
-        
+
         return vendasCount - devolucoesCount;
     }
 
@@ -492,27 +543,31 @@ public class DashboardService {
         int mesAtual = hoje.getMonthValue();
         int anoAtual = hoje.getYear();
         long total = 0;
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         for (Compra compra : compras) {
             if (compra.getDataCompra() != null) {
                 java.time.LocalDate data = compra.getDataCompra().toLocalDate();
                 if (data.getMonthValue() == mesAtual && data.getYear() == anoAtual && compra.getItens() != null) {
-                    total += compra.getItens().stream().mapToLong(i -> i.getQuantidade() != null ? i.getQuantidade() : 0).sum();
+                    total += compra.getItens().stream()
+                            .mapToLong(i -> i.getQuantidade() != null ? i.getQuantidade() : 0).sum();
                 }
             }
         }
-        
+
         // Subtrair quantidades devolvidas
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         for (Devolucao d : devolucoes) {
             if (d.getDataDevolucao() != null) {
                 java.time.LocalDate data = d.getDataDevolucao().toLocalDate();
                 if (data.getMonthValue() == mesAtual && data.getYear() == anoAtual && d.getItens() != null) {
-                    total -= d.getItens().stream().mapToLong(i -> i.getQuantidade() != null ? (long)i.getQuantidade() : 0L).sum();
+                    total -= d.getItens().stream()
+                            .mapToLong(i -> i.getQuantidade() != null ? (long) i.getQuantidade() : 0L).sum();
                 }
             }
         }
-        
+
         return total;
     }
 
@@ -520,20 +575,22 @@ public class DashboardService {
         java.time.LocalDate mesAnterior = java.time.LocalDate.now().minusMonths(1);
         int mes = mesAnterior.getMonthValue();
         int ano = mesAnterior.getYear();
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         long vendas = compras.stream()
-            .filter(c -> c.getDataCompra() != null
-                && c.getDataCompra().toLocalDate().getMonthValue() == mes
-                && c.getDataCompra().toLocalDate().getYear() == ano)
-            .count();
-            
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+                .filter(c -> c.getDataCompra() != null
+                        && c.getDataCompra().toLocalDate().getMonthValue() == mes
+                        && c.getDataCompra().toLocalDate().getYear() == ano)
+                .count();
+
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         long devs = devolucoes.stream()
-            .filter(d -> d.getDataDevolucao() != null
-                && d.getDataDevolucao().toLocalDate().getMonthValue() == mes
-                && d.getDataDevolucao().toLocalDate().getYear() == ano)
-            .count();
-            
+                .filter(d -> d.getDataDevolucao() != null
+                        && d.getDataDevolucao().toLocalDate().getMonthValue() == mes
+                        && d.getDataDevolucao().toLocalDate().getYear() == ano)
+                .count();
+
         return vendas - devs;
     }
 
@@ -541,44 +598,49 @@ public class DashboardService {
         java.time.LocalDate mesAnterior = java.time.LocalDate.now().minusMonths(1);
         int mes = mesAnterior.getMonthValue();
         int ano = mesAnterior.getYear();
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         double receita = compras.stream()
-            .filter(c -> c.getDataCompra() != null && !"CANCELADA".equalsIgnoreCase(c.getStatus())
-                && c.getDataCompra().toLocalDate().getMonthValue() == mes
-                && c.getDataCompra().toLocalDate().getYear() == ano)
-            .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0))
-            .sum();
-            
-        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll() : devolucaoRepository.findByEmpresa_Id(empresaId);
+                .filter(c -> c.getDataCompra() != null && !"CANCELADA".equalsIgnoreCase(c.getStatus())
+                        && c.getDataCompra().toLocalDate().getMonthValue() == mes
+                        && c.getDataCompra().toLocalDate().getYear() == ano)
+                .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0))
+                .sum();
+
+        List<Devolucao> devolucoes = (empresaId == null) ? devolucaoRepository.findAll()
+                : devolucaoRepository.findByEmpresa_Id(empresaId);
         double devs = devolucoes.stream()
-            .filter(d -> d.getDataDevolucao() != null
-                && d.getDataDevolucao().toLocalDate().getMonthValue() == mes
-                && d.getDataDevolucao().toLocalDate().getYear() == ano)
-            .mapToDouble(d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0))
-            .sum();
-            
+                .filter(d -> d.getDataDevolucao() != null
+                        && d.getDataDevolucao().toLocalDate().getMonthValue() == mes
+                        && d.getDataDevolucao().toLocalDate().getYear() == ano)
+                .mapToDouble(d -> (d.getTotal() != null ? d.getTotal() : 0.0) + (d.getIva() != null ? d.getIva() : 0.0))
+                .sum();
+
         return receita - devs;
     }
 
     public String getVariacaoVendas(Long empresaId) {
         long atual = getVendasTotaisMes(empresaId);
         long anterior = getVendasMesAnterior(empresaId);
-        if (anterior == 0) return "+0%";
-        double variacao = ((double)(atual - anterior) / anterior) * 100;
+        if (anterior == 0)
+            return "+0%";
+        double variacao = ((double) (atual - anterior) / anterior) * 100;
         return String.format("%+.1f%%", variacao);
     }
 
     public String getVariacaoReceita(Long empresaId) {
         double atual = getReceitaMensal(empresaId);
         double anterior = getReceitaMesAnterior(empresaId);
-        if (anterior == 0) return "+0%";
+        if (anterior == 0)
+            return "+0%";
         double variacao = ((atual - anterior) / anterior) * 100;
         return String.format("%+.1f%%", variacao);
     }
 
     public List<ClienteTopComprasDTO> getClientesTopCompras(Long empresaId, int limite) {
         List<ClienteTopComprasDTO> lista = new ArrayList<>();
-        List<Compra> compras = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> compras = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         for (Compra compra : compras) {
             lista.add(new ClienteTopComprasDTO(compra.getId(), "Venda #" + compra.getId(), 1));
         }
@@ -588,16 +650,17 @@ public class DashboardService {
     public List<Long> getVendasPorMes(Long empresaId) {
         java.time.LocalDate hoje = java.time.LocalDate.now();
         List<Long> resultado = new ArrayList<>();
-        List<Compra> comprasDaEmpresa = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> comprasDaEmpresa = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         for (int i = 11; i >= 0; i--) {
             java.time.LocalDate mes = hoje.minusMonths(i);
             int m = mes.getMonthValue();
             int a = mes.getYear();
             long count = comprasDaEmpresa.stream()
-                .filter(c -> c.getDataCompra() != null
-                    && c.getDataCompra().toLocalDate().getMonthValue() == m
-                    && c.getDataCompra().toLocalDate().getYear() == a)
-                .count();
+                    .filter(c -> c.getDataCompra() != null
+                            && c.getDataCompra().toLocalDate().getMonthValue() == m
+                            && c.getDataCompra().toLocalDate().getYear() == a)
+                    .count();
             resultado.add(count);
         }
         return resultado;
@@ -606,17 +669,18 @@ public class DashboardService {
     public List<Double> getReceitaPorMes(Long empresaId) {
         java.time.LocalDate hoje = java.time.LocalDate.now();
         List<Double> resultado = new ArrayList<>();
-        List<Compra> comprasDaEmpresa = (empresaId == null) ? compraRepository.findAll() : compraRepository.findByEmpresa_Id(empresaId);
+        List<Compra> comprasDaEmpresa = (empresaId == null) ? compraRepository.findAll()
+                : compraRepository.findByEmpresa_Id(empresaId);
         for (int i = 11; i >= 0; i--) {
             java.time.LocalDate mes = hoje.minusMonths(i);
             int m = mes.getMonthValue();
             int a = mes.getYear();
             double receita = comprasDaEmpresa.stream()
-                .filter(c -> c.getDataCompra() != null && !"CANCELADA".equalsIgnoreCase(c.getStatus())
-                    && c.getDataCompra().toLocalDate().getMonthValue() == m
-                    && c.getDataCompra().toLocalDate().getYear() == a)
-                .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0))
-                .sum();
+                    .filter(c -> c.getDataCompra() != null && !"CANCELADA".equalsIgnoreCase(c.getStatus())
+                            && c.getDataCompra().toLocalDate().getMonthValue() == m
+                            && c.getDataCompra().toLocalDate().getYear() == a)
+                    .mapToDouble(c -> (c.getTotal() != null ? c.getTotal() : 0.0))
+                    .sum();
             resultado.add(receita);
         }
         return resultado;
@@ -624,14 +688,16 @@ public class DashboardService {
 
     public List<Long> getNovoClientesPorMes(Long empresaId) {
         List<Long> resultado = new ArrayList<>();
-        for (int i = 0; i < 12; i++) resultado.add(0L);
+        for (int i = 0; i < 12; i++)
+            resultado.add(0L);
         return resultado;
     }
 
     public List<String> getUltimos12MesesLabels() {
         java.time.LocalDate hoje = java.time.LocalDate.now();
         List<String> labels = new ArrayList<>();
-        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMM/yy", java.util.Locale.forLanguageTag("pt"));
+        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("MMM/yy",
+                java.util.Locale.forLanguageTag("pt"));
         for (int i = 11; i >= 0; i--) {
             labels.add(hoje.minusMonths(i).format(fmt));
         }
@@ -642,26 +708,54 @@ public class DashboardService {
         private Long id;
         private String nome;
         private int totalCompras;
+
         public ClienteTopComprasDTO(Long id, String nome, int totalCompras) {
-            this.id = id; this.nome = nome; this.totalCompras = totalCompras;
+            this.id = id;
+            this.nome = nome;
+            this.totalCompras = totalCompras;
         }
-        public Long getId() { return id; }
-        public String getNome() { return nome; }
-        public int getTotalCompras() { return totalCompras; }
-        public void setTotalCompras(int totalCompras) { this.totalCompras = totalCompras; }
+
+        public Long getId() {
+            return id;
+        }
+
+        public String getNome() {
+            return nome;
+        }
+
+        public int getTotalCompras() {
+            return totalCompras;
+        }
+
+        public void setTotalCompras(int totalCompras) {
+            this.totalCompras = totalCompras;
+        }
     }
 
     public static class ProdutoMaisVendidoDTO {
         private String nome;
         private int quantidadeVendida;
+
         public ProdutoMaisVendidoDTO(String nome, int quantidadeVendida) {
             this.nome = nome;
             this.quantidadeVendida = quantidadeVendida;
         }
-        public String getNome() { return nome; }
-        public void setNome(String nome) { this.nome = nome; }
-        public int getQuantidadeVendida() { return quantidadeVendida; }
-        public void setQuantidadeVendida(int quantidadeVendida) { this.quantidadeVendida = quantidadeVendida; }
+
+        public String getNome() {
+            return nome;
+        }
+
+        public void setNome(String nome) {
+            this.nome = nome;
+        }
+
+        public int getQuantidadeVendida() {
+            return quantidadeVendida;
+        }
+
+        public void setQuantidadeVendida(int quantidadeVendida) {
+            this.quantidadeVendida = quantidadeVendida;
+        }
     }
 
     // =========================================================================
@@ -669,7 +763,8 @@ public class DashboardService {
     // =========================================================================
 
     public LocalDate toLocalDate(Date date) {
-        if (date == null) return null;
+        if (date == null)
+            return null;
         try {
             return new java.sql.Date(date.getTime()).toLocalDate();
         } catch (Exception e) {
@@ -678,24 +773,31 @@ public class DashboardService {
     }
 
     public boolean isDateInPeriod(Date date, LocalDate inicio, LocalDate fim) {
-        if (date == null) return false;
+        if (date == null)
+            return false;
         LocalDate ld = toLocalDate(date);
-        if (ld == null) return false;
-        if (inicio != null && ld.isBefore(inicio)) return false;
-        if (fim != null && ld.isAfter(fim)) return false;
+        if (ld == null)
+            return false;
+        if (inicio != null && ld.isBefore(inicio))
+            return false;
+        if (fim != null && ld.isAfter(fim))
+            return false;
         return true;
     }
 
     public boolean isSameDay(Date date, LocalDate target) {
-        if (date == null || target == null) return false;
+        if (date == null || target == null)
+            return false;
         LocalDate ld = toLocalDate(date);
         return target.equals(ld);
     }
 
     public String normalizarMetodo(String raw) {
-        if (raw == null || raw.trim().isEmpty()) return "CASH";
+        if (raw == null || raw.trim().isEmpty())
+            return "CASH";
         String upper = raw.trim().toUpperCase();
-        if (upper.contains("CASH") || upper.contains("DINHEIRO") || upper.contains("NUMER") || upper.contains("ESPÉCIE") || upper.contains("ESPECIE")) {
+        if (upper.contains("CASH") || upper.contains("DINHEIRO") || upper.contains("NUMER") || upper.contains("ESPÉCIE")
+                || upper.contains("ESPECIE")) {
             return "CASH";
         }
         if (upper.contains("TPA") || upper.contains("MULTI") || upper.contains("CART") || upper.contains("CARD")) {
@@ -708,7 +810,8 @@ public class DashboardService {
     }
 
     public RecebimentosResumoDTO getRecebimentosResumo(Long empresaId, LocalDate inicio, LocalDate fim) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         LocalDate hoje = LocalDate.now();
         LocalDate inicioMes = hoje.withDayOfMonth(1);
         LocalDate fimMes = hoje.withDayOfMonth(hoje.lengthOfMonth());
@@ -813,7 +916,8 @@ public class DashboardService {
     }
 
     public List<RecebimentoItemDTO> getHistoricoRecebimentos(Long empresaId, LocalDate inicio, LocalDate fim) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         SimpleDateFormat sdfData = new SimpleDateFormat("dd/MM/yyyy");
         SimpleDateFormat sdfHora = new SimpleDateFormat("HH:mm");
 
@@ -896,7 +1000,8 @@ public class DashboardService {
         }
 
         resultado.sort((a, b) -> {
-            if (a.getDataEmissao() == null || b.getDataEmissao() == null) return 0;
+            if (a.getDataEmissao() == null || b.getDataEmissao() == null)
+                return 0;
             return b.getDataEmissao().compareTo(a.getDataEmissao());
         });
 
@@ -904,7 +1009,8 @@ public class DashboardService {
     }
 
     public List<ContaReceberDTO> getContasAReceber(Long empresaId) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         LocalDate hoje = LocalDate.now();
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
@@ -936,13 +1042,15 @@ public class DashboardService {
             dto.setDataEmissao(f.getDataEmissao());
             dto.setDataVencimento(f.getDataVencimento());
             dto.setDataEmissaoFormatada(f.getDataEmissao() != null ? sdf.format(f.getDataEmissao()) : "-");
-            dto.setDataVencimentoFormatada(f.getDataVencimento() != null ? sdf.format(f.getDataVencimento()) : "Sem Prazo");
+            dto.setDataVencimentoFormatada(
+                    f.getDataVencimento() != null ? sdf.format(f.getDataVencimento()) : "Sem Prazo");
 
             Compra compra = f.getCompra();
             if (compra != null && compra.getCliente() != null && compra.getCliente().getNome() != null) {
                 dto.setNomeCliente(compra.getCliente().getNome());
                 dto.setNifCliente(compra.getCliente().getNif() != null ? compra.getCliente().getNif() : "-");
-                dto.setTelefoneCliente(compra.getCliente().getTelefone() != null ? compra.getCliente().getTelefone() : "-");
+                dto.setTelefoneCliente(
+                        compra.getCliente().getTelefone() != null ? compra.getCliente().getTelefone() : "-");
                 dto.setEmailCliente(compra.getCliente().getEmail() != null ? compra.getCliente().getEmail() : "-");
             } else if (compra != null && compra.getNomeCliente() != null && !compra.getNomeCliente().trim().isEmpty()) {
                 dto.setNomeCliente(compra.getNomeCliente());
@@ -982,10 +1090,13 @@ public class DashboardService {
             resultado.add(dto);
         }
 
-        // Ordenar primeiro as mais vencidas, depois as que vencem hoje, depois as no prazo
+        // Ordenar primeiro as mais vencidas, depois as que vencem hoje, depois as no
+        // prazo
         resultado.sort((a, b) -> {
-            if ("VENCIDA".equals(a.getStatusVencimento()) && !"VENCIDA".equals(b.getStatusVencimento())) return -1;
-            if (!"VENCIDA".equals(a.getStatusVencimento()) && "VENCIDA".equals(b.getStatusVencimento())) return 1;
+            if ("VENCIDA".equals(a.getStatusVencimento()) && !"VENCIDA".equals(b.getStatusVencimento()))
+                return -1;
+            if (!"VENCIDA".equals(a.getStatusVencimento()) && "VENCIDA".equals(b.getStatusVencimento()))
+                return 1;
             return Long.compare(b.getDiasAtraso(), a.getDiasAtraso());
         });
 
@@ -1021,13 +1132,19 @@ public class DashboardService {
         return aging;
     }
 
-    public List<MetodoPagamentoResumoDTO> getDistribuicaoMetodosRecebimento(Long empresaId, LocalDate inicio, LocalDate fim) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+    public List<MetodoPagamentoResumoDTO> getDistribuicaoMetodosRecebimento(Long empresaId, LocalDate inicio,
+            LocalDate fim) {
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
 
-        MetodoPagamentoResumoDTO cashDTO = new MetodoPagamentoResumoDTO("CASH", "Numerário / Dinheiro", "#10b981", "fa-money-bill-wave");
-        MetodoPagamentoResumoDTO tpaDTO = new MetodoPagamentoResumoDTO("TPA", "Multicaixa / TPA", "#3b82f6", "fa-credit-card");
-        MetodoPagamentoResumoDTO transfDTO = new MetodoPagamentoResumoDTO("TRANSFERENCIA", "Transferência Bancária", "#8b5cf6", "fa-university");
-        MetodoPagamentoResumoDTO outroDTO = new MetodoPagamentoResumoDTO("OUTRO", "Outros Meios", "#f59e0b", "fa-wallet");
+        MetodoPagamentoResumoDTO cashDTO = new MetodoPagamentoResumoDTO("CASH", "Numerário / Dinheiro", "#10b981",
+                "fa-money-bill-wave");
+        MetodoPagamentoResumoDTO tpaDTO = new MetodoPagamentoResumoDTO("TPA", "Multicaixa / TPA", "#3b82f6",
+                "fa-credit-card");
+        MetodoPagamentoResumoDTO transfDTO = new MetodoPagamentoResumoDTO("TRANSFERENCIA", "Transferência Bancária",
+                "#8b5cf6", "fa-university");
+        MetodoPagamentoResumoDTO outroDTO = new MetodoPagamentoResumoDTO("OUTRO", "Outros Meios", "#f59e0b",
+                "fa-wallet");
 
         double totalGeral = 0.0;
 
@@ -1091,7 +1208,8 @@ public class DashboardService {
     }
 
     public Map<String, Object> getEvolucaoRecebimentosDiarios(Long empresaId, int dias) {
-        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll() : faturaRepository.findByEmpresa_Id(empresaId);
+        List<Fatura> faturas = (empresaId == null) ? faturaRepository.findAll()
+                : faturaRepository.findByEmpresa_Id(empresaId);
         LocalDate hoje = LocalDate.now();
 
         List<String> labels = new ArrayList<>();

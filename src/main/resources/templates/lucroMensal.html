@@ -297,31 +297,31 @@
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
                     <span class="hero-live-badge">
-                        <span class="pulse-dot"></span> Demonstração de Resultados (DRE)
+                        <span class="pulse-dot"></span> <span th:text="#{lucro.dre_titulo}">Demonstração de Resultados (DRE)</span>
                     </span>
                     <span th:if="${isMesAtual}" class="badge bg-warning bg-opacity-25 border border-warning border-opacity-50 text-white rounded-pill px-3 py-1" style="font-size:0.75rem; font-weight:700;">
-                        <i class="fas fa-dot-circle me-1 text-warning"></i> Mês Corrente
+                        <i class="fas fa-dot-circle me-1 text-warning"></i> <span th:text="#{receita.mes_corrente}">Mês Corrente</span>
                     </span>
 
                     <!-- Variação do Lucro vs Mês Anterior -->
                     <span th:if="${variacaoLucro >= 0}" class="badge-growth-up">
                         <i class="fas fa-arrow-trend-up"></i>
                         <span th:text="${'+' + #numbers.formatDecimal(variacaoLucro, 1, 'POINT', 1, 'COMMA') + '%'}">+0,0%</span>
-                        <span style="opacity:0.8; font-weight:500;">lucro vs mês ant.</span>
+                        <span style="opacity:0.8; font-weight:500;" th:text="#{lucro.vs_mes_ant}">lucro vs mês ant.</span>
                     </span>
                     <span th:if="${variacaoLucro < 0}" class="badge-growth-down">
                         <i class="fas fa-arrow-trend-down"></i>
                         <span th:text="${#numbers.formatDecimal(variacaoLucro, 1, 'POINT', 1, 'COMMA') + '%'}">-0,0%</span>
-                        <span style="opacity:0.8; font-weight:500;">lucro vs mês ant.</span>
+                        <span style="opacity:0.8; font-weight:500;" th:text="#{lucro.vs_mes_ant}">lucro vs mês ant.</span>
                     </span>
                 </div>
 
                 <h1 class="display-6 fw-bold mb-1" style="letter-spacing:-0.5px;">
                     <i class="fas fa-hand-holding-dollar me-2" style="opacity:0.85;"></i>
-                    Lucro Líquido — <span th:text="${nomeMes + ' de ' + anoSel}">Novembro de 2026</span>
+                    <span th:text="#{lucro.titulo_base}">Lucro Líquido —</span> <span th:text="#{__${'mes.' + mesSel}__}">Novembro</span> <span th:text="#{receita.de}">de</span> <span th:text="${anoSel}">2026</span>
                 </h1>
                 <p class="mb-0 opacity-75" style="font-size: 0.92rem;">
-                    Relatório executivo de rentabilidade operacional: Receita, Custos de Mercadorias (COGS) e Despesas
+                    <span th:text="#{lucro.subtitulo}">Relatório executivo de rentabilidade operacional: Receita, Custos de Mercadorias (COGS) e Despesas</span>
                 </p>
             </div>
 
@@ -331,7 +331,7 @@
                 <!-- Period Navigator Form -->
                 <form th:action="@{/dashboard/lucro-liquido-mensal}" method="get" class="period-nav-card shadow-sm m-0">
                     <!-- Prev Month -->
-                    <a th:href="@{/dashboard/lucro-liquido-mensal(mes=${mesAnterior}, ano=${anoAnterior})}" class="btn-nav-arrow" title="Mês Anterior">
+                    <a th:href="@{/dashboard/lucro-liquido-mensal(mes=${mesAnterior}, ano=${anoAnterior})}" class="btn-nav-arrow" th:title="#{lucro.btn.anterior}" title="Mês Anterior">
                         <i class="fas fa-chevron-left"></i>
                     </a>
 
@@ -339,7 +339,7 @@
                     <select name="mes" class="period-select" onchange="this.form.submit()">
                         <option th:each="m : ${#numbers.sequence(1, 12)}" 
                                 th:value="${m}" 
-                                th:text="${mesesNomes[m]}" 
+                                th:text="#{__${'mes.' + m}__}" 
                                 th:selected="${m == mesSel}">Janeiro</option>
                     </select>
 
@@ -352,7 +352,7 @@
                     </select>
 
                     <!-- Next Month -->
-                    <a th:href="@{/dashboard/lucro-liquido-mensal(mes=${mesSeguinte}, ano=${anoSeguinte})}" class="btn-nav-arrow" title="Mês Seguinte">
+                    <a th:href="@{/dashboard/lucro-liquido-mensal(mes=${mesSeguinte}, ano=${anoSeguinte})}" class="btn-nav-arrow" th:title="#{lucro.btn.seguinte}" title="Mês Seguinte">
                         <i class="fas fa-chevron-right"></i>
                     </a>
                 </form>
@@ -360,12 +360,12 @@
                 <!-- Action Links -->
                 <div class="d-flex align-items-center gap-2">
                     <a th:href="@{/dashboard}" class="btn-hero-action">
-                        <i class="fas fa-th-large"></i> Dashboard
+                        <i class="fas fa-th-large"></i> <span th:text="#{comum.voltar_dashboard}">Dashboard</span>
                     </a>
-                    <button type="button" onclick="window.print()" class="btn-hero-action" title="Imprimir Relatório">
-                        <i class="fas fa-print"></i> Imprimir
+                    <button type="button" onclick="window.print()" class="btn-hero-action" th:title="#{lucro.btn.imprimir}" title="Imprimir Relatório">
+                        <i class="fas fa-print"></i> <span th:text="#{comum.imprimir}">Imprimir</span>
                     </button>
-                    <a th:href="@{/dashboard/lucro-liquido-mensal(mes=${mesSel}, ano=${anoSel})}" class="btn-hero-action" title="Atualizar">
+                    <a th:href="@{/dashboard/lucro-liquido-mensal(mes=${mesSel}, ano=${anoSel})}" class="btn-hero-action" th:title="#{lucro.btn.atualizar}" title="Atualizar">
                         <i class="fas fa-sync-alt"></i>
                     </a>
                 </div>
@@ -382,10 +382,10 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-1">
             <div class="kpi-card kpi-net-profit">
                 <div class="kpi-icon-box"><i class="fas fa-sack-dollar"></i></div>
-                <div class="kpi-label">Lucro Líquido</div>
+                <div class="kpi-label" th:text="#{dashboard.lucro_liquido}">Lucro Líquido</div>
                 <div class="kpi-val" id="kpiNetProfitVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Resultado Final</span>
+                    <span th:text="#{lucro.resultado_final}">Resultado Final</span>
                     <span class="badge" th:classappend="${lucroLiquido >= 0 ? 'bg-success text-white' : 'bg-danger text-white'}" 
                           style="font-size:0.68rem;" th:text="${lucroLiquido >= 0 ? 'Positivo' : 'Prejuízo'}">Positivo</span>
                 </div>
@@ -399,10 +399,10 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-2">
             <div class="kpi-card kpi-margin">
                 <div class="kpi-icon-box"><i class="fas fa-percent"></i></div>
-                <div class="kpi-label">Margem Líquida</div>
+                <div class="kpi-label" th:text="#{lucro.margem_liquida}">Margem Líquida</div>
                 <div class="kpi-val" id="kpiMarginVal">—%</div>
                 <div class="kpi-sub">
-                    <span>Rentabilidade Real</span>
+                    <span th:text="#{lucro.rentabilidade_real}">Rentabilidade Real</span>
                     <span class="badge bg-light text-primary fw-bold" style="font-size:0.68rem;">ROI</span>
                 </div>
                 <div class="kpi-progress-track">
@@ -415,10 +415,10 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-3">
             <div class="kpi-card kpi-gross-profit">
                 <div class="kpi-icon-box"><i class="fas fa-chart-line"></i></div>
-                <div class="kpi-label">Lucro Bruto</div>
+                <div class="kpi-label" th:text="#{lucro.lucro_bruto}">Lucro Bruto</div>
                 <div class="kpi-val" id="kpiGrossProfitVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Receita &minus; COGS</span>
+                    <span th:text="#{lucro.receita_menos_cogs}">Receita &minus; COGS</span>
                     <span class="badge bg-light text-info fw-bold" style="font-size:0.68rem;" 
                           th:text="${#numbers.formatDecimal(margemBruta, 1, 'POINT', 1, 'COMMA') + '%'}">0%</span>
                 </div>
@@ -432,11 +432,11 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-1">
             <div class="kpi-card kpi-revenue">
                 <div class="kpi-icon-box"><i class="fas fa-wallet"></i></div>
-                <div class="kpi-label">Receita Real</div>
+                <div class="kpi-label" th:text="#{lucro.receita_real}">Receita Real</div>
                 <div class="kpi-val" id="kpiRevenueVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Após estornos</span>
-                    <span class="badge bg-light text-warning fw-bold" style="font-size:0.68rem;">Líquida</span>
+                    <span th:text="#{lucro.apos_estornos}">Após estornos</span>
+                    <span class="badge bg-light text-warning fw-bold" style="font-size:0.68rem;" th:text="#{lucro.liquida}">Líquida</span>
                 </div>
                 <div class="kpi-progress-track">
                     <div class="kpi-progress-bar" style="background:linear-gradient(90deg, #f59e0b, #d97706); width:100%;"></div>
@@ -448,10 +448,10 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-2">
             <div class="kpi-card kpi-cogs">
                 <div class="kpi-icon-box"><i class="fas fa-boxes-stacked"></i></div>
-                <div class="kpi-label">Custo Mercadorias</div>
+                <div class="kpi-label" th:text="#{lucro.custo_mercadorias}">Custo Mercadorias</div>
                 <div class="kpi-val" id="kpiCogsVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Custo de aquisição</span>
+                    <span th:text="#{lucro.custo_aquisicao}">Custo de aquisição</span>
                     <span class="badge bg-light text-secondary fw-bold" style="font-size:0.68rem;">COGS</span>
                 </div>
                 <div class="kpi-progress-track">
@@ -464,11 +464,11 @@
         <div class="col-12 col-sm-6 col-xl-2 fade-up del-3">
             <div class="kpi-card kpi-expenses">
                 <div class="kpi-icon-box"><i class="fas fa-receipt"></i></div>
-                <div class="kpi-label">Despesas Operacionais</div>
+                <div class="kpi-label" th:text="#{lucro.despesas_operacionais}">Despesas Operacionais</div>
                 <div class="kpi-val" id="kpiExpensesVal">— Kz</div>
                 <div class="kpi-sub">
-                    <span>Custos fixos e var.</span>
-                    <span class="badge bg-light text-danger fw-bold" style="font-size:0.68rem;">Gastos</span>
+                    <span th:text="#{lucro.custos_fixos_var}">Custos fixos e var.</span>
+                    <span class="badge bg-light text-danger fw-bold" style="font-size:0.68rem;" th:text="#{lucro.gastos}">Gastos</span>
                 </div>
                 <div class="kpi-progress-track">
                     <div class="kpi-progress-bar" id="barExpenses" style="background:linear-gradient(90deg, #ef4444, #b91c1c); width:0%;"></div>
@@ -487,8 +487,8 @@
             <div class="content-panel h-100">
                 <div class="panel-head">
                     <div>
-                        <h5><i class="fas fa-chart-simple text-warning"></i> Decomposição do Resultado (DRE)</h5>
-                        <p class="panel-subtitle">Da receita bruta ao lucro líquido final</p>
+                        <h5><i class="fas fa-chart-simple text-warning"></i> <span th:text="#{lucro.decomposicao_dre}">Decomposição do Resultado (DRE)</span></h5>
+                        <p class="panel-subtitle" th:text="#{lucro.dre_subtitulo}">Da receita bruta ao lucro líquido final</p>
                     </div>
                 </div>
                 <div class="chart-container-box">
@@ -502,8 +502,8 @@
             <div class="content-panel h-100">
                 <div class="panel-head">
                     <div>
-                        <h5><i class="fas fa-pie-chart text-danger"></i> Despesas por Categoria</h5>
-                        <p class="panel-subtitle">Destino dos custos operacionais no mês</p>
+                        <h5><i class="fas fa-pie-chart text-danger"></i> <span th:text="#{lucro.despesas_categoria}">Despesas por Categoria</span></h5>
+                        <p class="panel-subtitle" th:text="#{lucro.destino_custos}">Destino dos custos operacionais no mês</p>
                     </div>
                 </div>
                 <div class="chart-doughnut-box">
@@ -520,11 +520,11 @@
     <div class="content-panel fade-up del-3 mb-4">
         <div class="panel-head">
             <div>
-                <h5><i class="fas fa-file-invoice-dollar text-primary"></i> Demonstração do Resultado do Exercício (DRE)</h5>
-                <p class="panel-subtitle">Resumo estruturado de apuração do resultado contábil</p>
+                <h5><i class="fas fa-file-invoice-dollar text-primary"></i> <span th:text="#{lucro.dre_exercicio}">Demonstração do Resultado do Exercício (DRE)</span></h5>
+                <p class="panel-subtitle" th:text="#{lucro.dre_resumo}">Resumo estruturado de apuração do resultado contábil</p>
             </div>
             <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
-                <i class="fas fa-print me-1"></i> Imprimir DRE
+                <i class="fas fa-print me-1"></i> <span th:text="#{lucro.imprimir_dre}">Imprimir DRE</span>
             </button>
         </div>
 
@@ -533,8 +533,8 @@
             <div class="dre-row">
                 <div>
                     <span class="badge bg-success bg-opacity-10 text-success fw-bold me-2">(+)</span>
-                    <span class="fw-bold text-dark">Receita Bruta de Vendas</span>
-                    <small class="text-muted d-block ps-4">Faturamento bruto global registado</small>
+                    <span class="fw-bold text-dark" th:text="#{lucro.receita_bruta}">Receita Bruta de Vendas</span>
+                    <small class="text-muted d-block ps-4" th:text="#{lucro.faturamento_bruto_desc}">Faturamento bruto global registado</small>
                 </div>
                 <span class="badge-dre-pos" th:text="${#numbers.formatDecimal(receitaMensalBruta, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</span>
             </div>
@@ -543,8 +543,8 @@
             <div class="dre-row">
                 <div>
                     <span class="badge bg-danger bg-opacity-10 text-danger fw-bold me-2">(&minus;)</span>
-                    <span class="text-secondary">Devoluções e Estornos (Notas de Crédito)</span>
-                    <small class="text-muted d-block ps-4">Mercadorias devolvidas ou faturas creditadas</small>
+                    <span class="text-secondary" th:text="#{lucro.devolucoes_estornos}">Devoluções e Estornos (Notas de Crédito)</span>
+                    <small class="text-muted d-block ps-4" th:text="#{lucro.mercadorias_devolvidas}">Mercadorias devolvidas ou faturas creditadas</small>
                 </div>
                 <span class="badge-dre-neg" th:text="'&minus; ' + ${#numbers.formatDecimal(totalDevolucoes, 1, 'POINT', 2, 'COMMA')} + ' Kz'">&minus; 0,00 Kz</span>
             </div>
@@ -553,7 +553,7 @@
             <div class="dre-row dre-total">
                 <div>
                     <span class="badge bg-primary bg-opacity-10 text-primary fw-bold me-2">(=)</span>
-                    <span class="text-primary">Receita Líquida Real</span>
+                    <span class="text-primary" th:text="#{lucro.receita_liquida_real}">Receita Líquida Real</span>
                 </div>
                 <span class="fw-bold text-primary fs-6" th:text="${#numbers.formatDecimal(receitaMensal, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</span>
             </div>
@@ -562,8 +562,8 @@
             <div class="dre-row">
                 <div>
                     <span class="badge bg-warning bg-opacity-10 text-warning fw-bold me-2">(&minus;)</span>
-                    <span class="text-secondary">Custo das Mercadorias Vendidas (COGS)</span>
-                    <small class="text-muted d-block ps-4">Preço de custo de aquisição dos itens faturados</small>
+                    <span class="text-secondary" th:text="#{lucro.cogs_titulo}">Custo das Mercadorias Vendidas (COGS)</span>
+                    <small class="text-muted d-block ps-4" th:text="#{lucro.cogs_desc}">Preço de custo de aquisição dos itens faturados</small>
                 </div>
                 <span class="badge-dre-neg" th:text="'&minus; ' + ${#numbers.formatDecimal(cogs, 1, 'POINT', 2, 'COMMA')} + ' Kz'">&minus; 0,00 Kz</span>
             </div>
@@ -572,7 +572,7 @@
             <div class="dre-row dre-total">
                 <div>
                     <span class="badge bg-info bg-opacity-10 text-info fw-bold me-2">(=)</span>
-                    <span class="text-dark">Lucro Bruto</span>
+                    <span class="text-dark" th:text="#{lucro.lucro_bruto}">Lucro Bruto</span>
                     <span class="badge bg-light text-muted ms-2" th:text="'Margem Bruta: ' + ${#numbers.formatDecimal(margemBruta, 1, 'POINT', 1, 'COMMA')} + '%'">0%</span>
                 </div>
                 <span class="fw-bold fs-6" th:classappend="${lucroBruto >= 0 ? 'text-success' : 'text-danger'}" 
@@ -583,8 +583,8 @@
             <div class="dre-row">
                 <div>
                     <span class="badge bg-danger bg-opacity-10 text-danger fw-bold me-2">(&minus;)</span>
-                    <span class="text-secondary">Despesas Operacionais e Administrativas</span>
-                    <small class="text-muted d-block ps-4">Alugueres, salários, serviços e manutenção</small>
+                    <span class="text-secondary" th:text="#{lucro.despesas_admin}">Despesas Operacionais e Administrativas</span>
+                    <small class="text-muted d-block ps-4" th:text="#{lucro.despesas_admin_desc}">Alugueres, salários, serviços e manutenção</small>
                 </div>
                 <span class="badge-dre-neg" th:text="'&minus; ' + ${#numbers.formatDecimal(totalDespesas, 1, 'POINT', 2, 'COMMA')} + ' Kz'">&minus; 0,00 Kz</span>
             </div>
@@ -593,7 +593,7 @@
             <div class="dre-row dre-final">
                 <div>
                     <i class="fas fa-trophy me-2"></i>
-                    <span>LUCRO LÍQUIDO FINAL DO EXERCÍCIO</span>
+                    <span><span th:text="#{lucro.lucro_liquido_final}">LUCRO LÍQUIDO FINAL DO EXERCÍCIO</span></span>
                     <span class="badge bg-white text-dark ms-2" style="font-size:0.75rem;" 
                           th:text="'Margem Líquida: ' + ${#numbers.formatDecimal(margemLucro, 1, 'POINT', 1, 'COMMA')} + '%'">0%</span>
                 </div>
@@ -612,19 +612,19 @@
             <ul class="nav custom-tabs" id="dreAuditTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="tab-vendas-btn" data-bs-toggle="tab" data-bs-target="#tab-vendas" type="button" role="tab">
-                        <i class="fas fa-shopping-cart me-2 text-success"></i> Vendas do Mês 
+                        <i class="fas fa-shopping-cart me-2 text-success"></i> <span th:text="#{lucro.tab.vendas}">Vendas do Mês</span> 
                         <span class="badge bg-success bg-opacity-10 text-success rounded-pill ms-1" th:text="${vendasDoMes.size()}">0</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="tab-despesas-btn" data-bs-toggle="tab" data-bs-target="#tab-despesas" type="button" role="tab">
-                        <i class="fas fa-receipt me-2 text-danger"></i> Despesas Operacionais 
+                        <i class="fas fa-receipt me-2 text-danger"></i> <span th:text="#{lucro.tab.despesas}">Despesas Operacionais</span> 
                         <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill ms-1" th:text="${despesasDoMes.size()}">0</span>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="tab-devolucoes-btn" data-bs-toggle="tab" data-bs-target="#tab-devolucoes" type="button" role="tab">
-                        <i class="fas fa-undo me-2 text-warning"></i> Devoluções / NC 
+                        <i class="fas fa-undo me-2 text-warning"></i> <span th:text="#{lucro.tab.devolucoes}">Devoluções / NC</span> 
                         <span class="badge bg-warning bg-opacity-10 text-warning rounded-pill ms-1" th:text="${devolucoesDoMes.size()}">0</span>
                     </button>
                 </li>
@@ -640,12 +640,12 @@
                     <table class="table table-modern align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3">Referência</th>
-                                <th>Cliente</th>
-                                <th>Data e Hora</th>
-                                <th>Pagamento</th>
-                                <th class="text-end">Valor Total</th>
-                                <th class="text-end pe-3">Documento</th>
+                                <th class="ps-3" th:text="#{lucro.col.referencia}">Referência</th>
+                                <th th:text="#{lucro.col.cliente}">Cliente</th>
+                                <th th:text="#{lucro.col.data}">Data e Hora</th>
+                                <th th:text="#{lucro.col.pagamento}">Pagamento</th>
+                                <th class="text-end" th:text="#{lucro.col.total}">Valor Total</th>
+                                <th class="text-end pe-3" th:text="#{lucro.col.documento}">Documento</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -667,13 +667,13 @@
                                     <a th:if="${faturasMap.containsKey(venda.id)}" 
                                        th:href="@{'/uploads/faturas/' + ${faturasMap.get(venda.id)} + '.pdf'}"
                                        target="_blank" class="btn btn-sm btn-outline-primary rounded-pill px-3">
-                                        <i class="fas fa-file-pdf me-1"></i> Factura
+                                        <i class="fas fa-file-pdf me-1"></i> <span th:text="#{comum.factura}">Factura</span>
                                     </a>
-                                    <span th:unless="${faturasMap.containsKey(venda.id)}" class="badge bg-light text-muted">Sem Doc.</span>
+                                    <span th:unless="${faturasMap.containsKey(venda.id)}" class="badge bg-light text-muted" th:text="#{comum.sem_doc}">Sem Doc.</span>
                                 </td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(vendasDoMes)}">
-                                <td colspan="6" class="text-center text-muted py-4">Sem vendas registadas neste mês.</td>
+                                <td colspan="6" class="text-center text-muted py-4"><span th:text="#{lucro.sem_vendas}">Sem vendas registadas neste mês.</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -686,10 +686,10 @@
                     <table class="table table-modern align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3">Descrição da Despesa</th>
-                                <th>Categoria</th>
-                                <th>Data de Registo</th>
-                                <th class="text-end pe-3">Valor Gasto</th>
+                                <th class="ps-3" th:text="#{lucro.col.descricao}">Descrição da Despesa</th>
+                                <th th:text="#{lucro.col.categoria}">Categoria</th>
+                                <th th:text="#{lucro.col.data_registo}">Data de Registo</th>
+                                <th class="text-end pe-3" th:text="#{lucro.col.valor}">Valor Gasto</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -706,7 +706,7 @@
                                 <td class="text-end pe-3 fw-bold text-danger" th:text="${#numbers.formatDecimal(despesa.valor, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(despesasDoMes)}">
-                                <td colspan="4" class="text-center text-muted py-4">Sem despesas registadas neste mês.</td>
+                                <td colspan="4" class="text-center text-muted py-4"><span th:text="#{lucro.sem_despesas}">Sem despesas registadas neste mês.</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -719,10 +719,10 @@
                     <table class="table table-modern align-middle mb-0">
                         <thead>
                             <tr>
-                                <th class="ps-3">Nº Nota de Crédito</th>
-                                <th>Factura Referenciada</th>
-                                <th>Data de Estorno</th>
-                                <th class="text-end pe-3">Valor Estornado</th>
+                                <th class="ps-3" th:text="#{lucro.col.nc}">Nº Nota de Crédito</th>
+                                <th th:text="#{lucro.col.factura_ref}">Factura Referenciada</th>
+                                <th th:text="#{lucro.col.data_estorno}">Data de Estorno</th>
+                                <th class="text-end pe-3" th:text="#{lucro.col.valor_estornado}">Valor Estornado</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -739,7 +739,7 @@
                                 <td class="text-end pe-3 fw-bold text-danger" th:text="${#numbers.formatDecimal(dev.total, 1, 'POINT', 2, 'COMMA')} + ' Kz'">0,00 Kz</td>
                             </tr>
                             <tr th:if="${#lists.isEmpty(devolucoesDoMes)}">
-                                <td colspan="4" class="text-center text-muted py-4">Nenhuma devolução registada neste mês.</td>
+                                <td colspan="4" class="text-center text-muted py-4"><span th:text="#{lucro.sem_devolucoes}">Nenhuma devolução registada neste mês.</span></td>
                             </tr>
                         </tbody>
                     </table>

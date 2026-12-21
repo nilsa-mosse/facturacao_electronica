@@ -21,8 +21,10 @@ public class Fatura {
     private Double iva;
     private Double valorPago = 0.0; // Total pago até ao momento
     private Double valorEmAberto = 0.0; // Total em aberto
+    @Column(columnDefinition = "TEXT")
     private String hash;
     private String hashControl; // Versão da chave privada
+    @Column(columnDefinition = "TEXT")
     private String previousHash; // Hash do documento anterior
     private Date systemEntryDate; // Data de gravação no sistema
     private String invoiceStatus; // N - Normal, A - Anulada, S - Auto-faturação

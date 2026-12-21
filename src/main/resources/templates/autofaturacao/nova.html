@@ -13,8 +13,8 @@
                 
                 <div class="row mb-4 align-items-center">
                     <div class="col-md-8">
-                        <h2 class="fw-800 text-dark"><i class="fas fa-file-signature me-2 text-primary"></i> Nova Autofaturação (AF)</h2>
-                        <p class="text-muted">Emitir fatura de compra a fornecedor/particular (Decreto Presidencial n.º 312/18).</p>
+                        <h2 class="fw-800 text-dark"><i class="fas fa-file-signature me-2 text-primary"></i> <span th:text="#{autofaturacao.nova.titulo}">Nova Autofaturação (AF)</span></h2>
+                        <p class="text-muted" th:text="#{autofaturacao.nova.subtitulo}">Emitir fatura de compra a fornecedor/particular (Decreto Presidencial n.º 312/18).</p>
                     </div>
                 </div>
 
@@ -25,20 +25,20 @@
                         <div class="col-md-12">
                             <div class="card border-0 shadow-sm rounded-12">
                                 <div class="card-header bg-white py-3">
-                                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-user-tag me-2 text-primary"></i> Identificação do Fornecedor / Particular</h5>
+                                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-user-tag me-2 text-primary"></i> <span th:text="#{autofaturacao.nova.secao.fornecedor}">Identificação do Fornecedor / Particular</span></h5>
                                 </div>
                                 <div class="card-body p-4">
                                     <div class="row g-3">
                                         <div class="col-md-6">
-                                            <label class="form-label fw-bold small">Nome Completo / Denominação Social</label>
+                                            <label class="form-label fw-bold small" th:text="#{autofaturacao.nova.campo.nome}">Nome Completo / Denominação Social</label>
                                             <input type="text" name="nomeCliente" class="form-control shadow-sm" placeholder="Ex: João Manuel (Produtor Local)" required>
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label fw-bold small">NIF (ou 999999999)</label>
+                                            <label class="form-label fw-bold small" th:text="#{autofaturacao.nova.campo.nif}">NIF (ou 999999999)</label>
                                             <input type="text" name="nifCliente" class="form-control shadow-sm" placeholder="999999999" value="999999999" required>
                                         </div>
                                         <div class="col-md-3">
-                                            <label class="form-label fw-bold small">Taxa Retenção Fonte (%)</label>
+                                            <label class="form-label fw-bold small" th:text="#{autofaturacao.nova.campo.taxa}">Taxa Retenção Fonte (%)</label>
                                             <select name="percentualRetencao" class="form-select shadow-sm" id="selectRetencao">
                                                 <option value="6.5" selected>6.5% - Retenção de Serviços / Bens Padrão</option>
                                                 <option value="10.0">10.0% - Outros Serviços / Particulares</option>
@@ -46,11 +46,11 @@
                                             </select>
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label fw-bold small">Morada / Local de Compra</label>
+                                            <label class="form-label fw-bold small" th:text="#{autofaturacao.nova.campo.morada}">Morada / Local de Compra</label>
                                             <input type="text" name="moradaCliente" class="form-control shadow-sm" placeholder="Ex: Mercado do 30, Viana, Luanda">
                                         </div>
                                         <div class="col-md-6">
-                                            <label class="form-label fw-bold small">Observações Legais</label>
+                                            <label class="form-label fw-bold small" th:text="#{autofaturacao.nova.campo.observacoes}">Observações Legais</label>
                                             <input type="text" name="observacoes" class="form-control shadow-sm" value="Emitida nos termos do Artigo 9.º do Decreto Presidencial n.º 312/18">
                                         </div>
                                     </div>
@@ -62,9 +62,9 @@
                         <div class="col-md-12">
                             <div class="card border-0 shadow-sm rounded-12">
                                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-boxes me-2 text-primary"></i> Bens / Artigos Adquiridos</h5>
+                                    <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-boxes me-2 text-primary"></i> <span th:text="#{autofaturacao.nova.secao.itens}">Bens / Artigos Adquiridos</span></h5>
                                     <button type="button" class="btn btn-outline-primary btn-sm rounded-pill px-3" onclick="adicionarLinhaItem()">
-                                        <i class="fas fa-plus me-1"></i> Adicionar Artigo
+                                        <i class="fas fa-plus me-1"></i> <span th:text="#{autofaturacao.nova.btn.adicionar}">Adicionar Artigo</span>
                                     </button>
                                 </div>
                                 <div class="card-body p-0">
@@ -72,12 +72,12 @@
                                         <table class="table table-hover align-middle mb-0" id="tabelaItens">
                                             <thead class="bg-light small fw-bold text-muted">
                                                 <tr>
-                                                    <th class="ps-4">Descrição do Produto / Bem</th>
-                                                    <th style="width: 150px;">Quantidade</th>
+                                                    <th class="ps-4" th:text="#{autofaturacao.nova.col.descricao}">Descrição do Produto / Bem</th>
+                                                    <th style="width: 150px;" th:text="#{autofaturacao.nova.col.qtd}">Quantidade</th>
                                                     <style> .w-200 { width: 200px; } </style>
-                                                    <th class="w-200">Preço Unitário (Kz)</th>
-                                                    <th class="w-200">Subtotal (Kz)</th>
-                                                    <th class="text-center" style="width: 80px;">Acção</th>
+                                                    <th class="w-200" th:text="#{autofaturacao.nova.col.preco}">Preço Unitário (Kz)</th>
+                                                    <th class="w-200" th:text="#{autofaturacao.nova.col.subtotal}">Subtotal (Kz)</th>
+                                                    <th class="text-center" style="width: 80px;" th:text="#{comum.acoes}">Acção</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -106,7 +106,7 @@
                                     <div class="row justify-content-end">
                                         <div class="col-md-5">
                                             <div class="d-flex justify-content-between mb-2">
-                                                <span class="text-muted">Total Ilíquido:</span>
+                                                <span class="text-muted" th:text="#{autofaturacao.nova.total.iliquido}">Total Ilíquido:</span>
                                                 <span class="fw-bold fs-16" id="lblTotalIliquid">0,00 Kz</span>
                                             </div>
                                             <div class="d-flex justify-content-between mb-2 text-danger">
@@ -115,7 +115,7 @@
                                             </div>
                                             <hr>
                                             <div class="d-flex justify-content-between text-success">
-                                                <span class="fw-bold fs-18">Total Líquido a Pagar:</span>
+                                                <span class="fw-bold fs-18" th:text="#{autofaturacao.nova.total.liquido}">Total Líquido a Pagar:</span>
                                                 <span class="fw-bold fs-18" id="lblTotalLiquido">0,00 Kz</span>
                                             </div>
                                         </div>
@@ -126,9 +126,9 @@
 
                         <!-- Botões de Ação -->
                         <div class="col-md-12 text-end mb-4">
-                            <a th:href="@{/autofaturacao}" class="btn btn-light border px-4 py-2 me-2">Cancelar</a>
+                            <a th:href="@{/autofaturacao}" class="btn btn-light border px-4 py-2 me-2" th:text="#{autofaturacao.nova.btn.cancelar}">Cancelar</a>
                             <button type="submit" class="btn btn-primary px-5 py-2 shadow-sm rounded-pill fw-bold">
-                                <i class="fas fa-check-circle me-2"></i> Emitir Autofaturação
+                                <i class="fas fa-check-circle me-2"></i> <span th:text="#{autofaturacao.nova.btn.emitir}">Emitir Autofaturação</span>
                             </button>
                         </div>
 

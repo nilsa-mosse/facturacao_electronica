@@ -22,13 +22,13 @@
               <div>
                 <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                   <span class="badge sk-badge-module-stock">
-                    <i class="fas fa-layer-group me-1"></i> Gestão de Inventário
+                    <i class="fas fa-layer-group me-1"></i> <span th:text="#{estoque.badge.inventario}">Gestão de Inventário</span>
                   </span>
                   <span class="badge sk-badge-radar">
-                    <i class="fas fa-satellite-dish me-1"></i> Radar de Ruptura
+                    <i class="fas fa-satellite-dish me-1"></i> <span th:text="#{estoque.badge.radar}">Radar de Ruptura</span>
                   </span>
                   <span class="badge sk-badge-live">
-                    <i class="fas fa-circle me-1" style="font-size: 0.45rem;"></i> Tempo Real
+                    <i class="fas fa-circle me-1" style="font-size: 0.45rem;"></i> <span th:text="#{estoque.badge.real}">Tempo Real</span>
                   </span>
                 </div>
                 <h1 class="sk-page-title mb-0" th:text="#{stock.alertas.titulo}">Alertas de Ruptura de Stock</h1>
@@ -41,15 +41,15 @@
           <div class="col-lg-5 text-lg-end">
             <div class="d-inline-flex gap-2 flex-wrap justify-content-lg-end align-items-center">
               <a th:href="@{/stock/entrada}" class="btn sk-btn-stock-entrada shadow-sm d-inline-flex align-items-center gap-2">
-                <i class="fas fa-plus-circle"></i><span>Repor Stock</span>
+                <i class="fas fa-plus-circle"></i><span th:text="#{estoque.btn.repor}">Repor Stock</span>
               </a>
               <a th:href="@{/stock/saldos}" class="btn sk-btn-ghost shadow-sm d-inline-flex align-items-center gap-2">
-                <i class="fas fa-boxes"></i><span>Ver Saldos</span>
+                <i class="fas fa-boxes"></i><span th:text="#{estoque.btn.saldos}">Ver Saldos</span>
               </a>
               <a th:href="@{/stock/historico}" class="btn sk-btn-ghost shadow-sm d-inline-flex align-items-center gap-2">
-                <i class="fas fa-history"></i><span>Histórico</span>
+                <i class="fas fa-history"></i><span th:text="#{estoque.btn.historico}">Histórico</span>
               </a>
-              <button type="button" class="btn sk-btn-print shadow-sm" onclick="window.print()" title="Imprimir Relatório de Alertas">
+              <button type="button" class="btn sk-btn-print shadow-sm" onclick="window.print()" th:title="#{estoque.btn.imprimir}" title="Imprimir Relatório de Alertas">
                 <i class="fas fa-print"></i>
               </button>
             </div>
@@ -69,9 +69,9 @@
             <div class="sk-kpi-card" onclick="filtrarPorNivel('todos')" style="cursor: pointer;">
               <div class="d-flex justify-content-between align-items-start">
                 <div>
-                  <div class="sk-kpi-label">Total em Alerta</div>
+                  <div class="sk-kpi-label" th:text="#{estoque.kpi.total_alerta}">Total em Alerta</div>
                   <div class="sk-kpi-value text-primary" id="kpiTotal">0</div>
-                  <div class="sk-kpi-sub">artigos a monitorizar</div>
+                  <div class="sk-kpi-sub" th:text="#{estoque.kpi.artigos}">artigos a monitorizar</div>
                 </div>
                 <div class="sk-kpi-icon-box sk-icon-indigo"><i class="fas fa-boxes"></i></div>
               </div>
@@ -85,7 +85,7 @@
                 <div>
                   <div class="sk-kpi-label" th:text="#{stock.alertas.esgotados}">Esgotados</div>
                   <div class="sk-kpi-value sk-text-rose" id="kpiEsgotados">0</div>
-                  <div class="sk-kpi-sub">stock zero ou negativo</div>
+                  <div class="sk-kpi-sub" th:text="#{estoque.kpi.zero}">stock zero ou negativo</div>
                 </div>
                 <div class="sk-kpi-icon-box sk-icon-rose"><i class="fas fa-ban"></i></div>
               </div>
@@ -99,7 +99,7 @@
                 <div>
                   <div class="sk-kpi-label" th:text="#{stock.alertas.criticos}">Nível Crítico</div>
                   <div class="sk-kpi-value sk-text-coral" id="kpiCriticos">0</div>
-                  <div class="sk-kpi-sub">&le; 50% do stock mínimo</div>
+                  <div class="sk-kpi-sub" th:text="#{estoque.kpi.criticos}">&le; 50% do stock mínimo</div>
                 </div>
                 <div class="sk-kpi-icon-box sk-icon-coral"><i class="fas fa-radiation"></i></div>
               </div>
@@ -113,7 +113,7 @@
                 <div>
                   <div class="sk-kpi-label" th:text="#{stock.alertas.atencao}">Atenção</div>
                   <div class="sk-kpi-value sk-text-amber" id="kpiAtencao">0</div>
-                  <div class="sk-kpi-sub">&gt; 50% do stock mínimo</div>
+                  <div class="sk-kpi-sub" th:text="#{estoque.kpi.atencao}">&gt; 50% do stock mínimo</div>
                 </div>
                 <div class="sk-kpi-icon-box sk-icon-amber"><i class="fas fa-exclamation-triangle"></i></div>
               </div>
@@ -129,8 +129,8 @@
                 <i class="fas fa-shield-alt text-rose" style="font-size: 0.95rem;"></i>
               </div>
               <div>
-                <div class="fw-bold text-dark" style="font-size: 1rem;">Tabela de Artigos Críticos</div>
-                <small class="text-muted">Acompanhe a cobertura de segurança e reabasteça produtos com um clique</small>
+                <div class="fw-bold text-dark" style="font-size: 1rem;" th:text="#{estoque.tabela.titulo}">Tabela de Artigos Críticos</div>
+                <small class="text-muted" th:text="#{estoque.tabela.sub}">Acompanhe a cobertura de segurança e reabasteça produtos com um clique</small>
               </div>
             </div>
 
@@ -138,23 +138,23 @@
               <!-- Filter Pills -->
               <div class="d-flex gap-1">
                 <button type="button" class="sk-filter-pill active" onclick="filtrarPorNivel('todos')" id="pill-todos">
-                  Todos <span class="badge bg-secondary ms-1" id="badge-count-todos">0</span>
+                  <span th:text="#{estoque.filter.todos}">Todos</span> <span class="badge bg-secondary ms-1" id="badge-count-todos">0</span>
                 </button>
                 <button type="button" class="sk-filter-pill sk-pill-danger" onclick="filtrarPorNivel('esgotado')" id="pill-esgotado">
-                  <i class="fas fa-ban me-1"></i> Esgotados <span class="badge bg-danger ms-1" id="badge-count-esgotados">0</span>
+                  <i class="fas fa-ban me-1"></i> <span th:text="#{estoque.filter.esgotados}">Esgotados</span> <span class="badge bg-danger ms-1" id="badge-count-esgotados">0</span>
                 </button>
                 <button type="button" class="sk-filter-pill sk-pill-coral" onclick="filtrarPorNivel('critico')" id="pill-critico">
-                  <i class="fas fa-radiation me-1"></i> Críticos <span class="badge ms-1" style="background:#e11d48;" id="badge-count-criticos">0</span>
+                  <i class="fas fa-radiation me-1"></i> <span th:text="#{estoque.filter.criticos}">Críticos</span> <span class="badge ms-1" style="background:#e11d48;" id="badge-count-criticos">0</span>
                 </button>
                 <button type="button" class="sk-filter-pill sk-pill-amber" onclick="filtrarPorNivel('atencao')" id="pill-atencao">
-                  <i class="fas fa-exclamation-triangle me-1"></i> Atenção <span class="badge bg-warning text-dark ms-1" id="badge-count-atencao">0</span>
+                  <i class="fas fa-exclamation-triangle me-1"></i> <span th:text="#{estoque.filter.atencao}">Atenção</span> <span class="badge bg-warning text-dark ms-1" id="badge-count-atencao">0</span>
                 </button>
               </div>
 
               <!-- Instant Search Box -->
               <div class="sk-search-box">
                 <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" class="sk-search-input" placeholder="Pesquisar produto, código..." oninput="pesquisarProdutos()">
+                <input type="text" id="searchInput" class="sk-search-input" th:placeholder="#{estoque.search.placeholder}" placeholder="Pesquisar produto, código..." oninput="pesquisarProdutos()">
               </div>
             </div>
           </div>
@@ -164,26 +164,30 @@
               <table class="table sk-table align-middle mb-0" id="tabelaAlertas">
                 <thead class="sk-table-head">
                   <tr>
-                    <th style="padding-left: 1.75rem;">Artigo & Identificação</th>
-                    <th>Categoria</th>
-                    <th class="text-center">Stock Atual / Meta Mínima</th>
-                    <th style="min-width: 140px;">Cobertura Mínima</th>
-                    <th class="text-center">Nível de Risco</th>
+                    <th style="padding-left: 1.75rem;" th:text="#{estoque.col.artigo}">Artigo &amp; Identificação</th>
+                    <th th:text="#{estoque.col.categoria}">Categoria</th>
+                    <th class="text-center" th:text="#{estoque.col.stock}">Stock Atual / Meta Mínima</th>
+                    <th style="min-width: 140px;" th:text="#{estoque.col.cobertura}">Cobertura Mínima</th>
+                    <th class="text-center" th:text="#{estoque.col.risco}">Nível de Risco</th>
                     <th class="text-center" th:text="#{stock.alertas.sugerido}">Reposição Sugerida</th>
-                    <th class="text-center">Ações Rápidas</th>
+                    <th class="text-center" th:text="#{estoque.col.acoes}">Ações Rápidas</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr th:each="produto : ${produtosEstoqueBaixo}"
-                      th:data-stock="${produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0}"
-                      th:data-min="${produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0}"
-                      th:data-nivel="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= 0 ? 'esgotado' : ((produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= ((produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0) * 0.5) ? 'critico' : 'atencao')}">
+                      th:with="qEstoque=${produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0},
+                               eMin=${produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0},
+                               cobertura=${(qEstoque / eMin) * 100.0},
+                               pctBarra=${cobertura > 100.0 ? 100.0 : (cobertura < 0.0 ? 0.0 : cobertura)}"
+                      th:data-stock="${qEstoque}"
+                      th:data-min="${eMin}"
+                      th:data-nivel="${qEstoque <= 0 ? 'esgotado' : (qEstoque <= (eMin * 0.5) ? 'critico' : 'atencao')}">
                     
                     <!-- 1. Artigo -->
                     <td style="padding-left: 1.75rem;">
                       <div class="d-flex align-items-center gap-3">
                         <div class="sk-prod-avatar"
-                             th:classappend="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= 0 ? 'avatar-esgotado' : 'avatar-alerta'}">
+                             th:classappend="${qEstoque <= 0 ? 'avatar-esgotado' : 'avatar-alerta'}">
                           <i class="fas fa-box-open"></i>
                         </div>
                         <div>
@@ -192,7 +196,7 @@
                             <span th:if="${produto.codigoBarra != null and !#strings.isEmpty(produto.codigoBarra)}">
                               <i class="fas fa-barcode me-1" style="font-size: 0.65rem;"></i><span th:text="${produto.codigoBarra}">0000</span>
                             </span>
-                            <span th:if="${produto.codigoBarra == null or #strings.isEmpty(produto.codigoBarra)}" class="text-muted">Sem código</span>
+                            <span th:if="${produto.codigoBarra == null or #strings.isEmpty(produto.codigoBarra)}" class="text-muted" th:text="#{estoque.sem_codigo}">Sem código</span>
                             <span class="ms-2 fw-600 text-dark" th:text="'| ' + ${#numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')} + ' Kz'"></span>
                           </div>
                         </div>
@@ -208,11 +212,11 @@
                     <td class="text-center">
                       <div class="d-inline-flex align-items-baseline gap-1">
                         <span class="fw-800 fs-5"
-                              th:classappend="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= 0 ? 'text-rose' : 'text-amber'}"
-                              th:text="${#numbers.formatDecimal(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+                              th:classappend="${qEstoque <= 0 ? 'text-rose' : 'text-amber'}"
+                              th:text="${#numbers.formatDecimal(qEstoque, 1, 'POINT', 2, 'COMMA')}">0,00</span>
                         <span class="text-muted small">/</span>
                         <span class="text-muted small fw-bold"
-                              th:text="${#numbers.formatDecimal(produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0, 1, 'POINT', 2, 'COMMA')} + ' ' + (produto.unidadeMedida != null ? produto.unidadeMedida : 'un')">0,00 un</span>
+                              th:text="${#numbers.formatDecimal(eMin, 1, 'POINT', 2, 'COMMA')} + ' ' + (produto.unidadeMedida != null ? produto.unidadeMedida : 'un')">0,00 un</span>
                       </div>
                     </td>
 
@@ -220,15 +224,15 @@
                     <td>
                       <div class="sk-progress-wrapper">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                          <small class="text-muted" style="font-size: 0.7rem; font-weight: 700;">Cobertura</small>
+                          <small class="text-muted" style="font-size: 0.7rem; font-weight: 700;" th:text="#{estoque.lbl.cobertura}">Cobertura</small>
                           <small class="fw-bold" style="font-size: 0.72rem;"
-                                 th:classappend="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= 0 ? 'text-rose' : 'text-amber'}"
-                                 th:text="${#numbers.formatDecimal(((produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) / (produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0)) * 100, 1, 'POINT', 0, 'COMMA')} + '%'">0%</small>
+                                 th:classappend="${qEstoque <= 0 ? 'text-rose' : 'text-amber'}"
+                                 th:text="${#numbers.formatDecimal(cobertura, 1, 'POINT', 0, 'COMMA')} + '%'">0%</small>
                         </div>
                         <div class="sk-progress-track">
                           <div class="sk-progress-fill"
-                               th:classappend="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= 0 ? 'fill-rose' : (((produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= ((produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0) * 0.5)) ? 'fill-coral' : 'fill-amber')}"
-                               th:style="'width: ' + ${T(java.lang.Math).min(100, T(java.lang.Math).max(0, ((produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) / (produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0)) * 100))} + '%;'">
+                               th:classappend="${qEstoque <= 0 ? 'fill-rose' : (qEstoque <= (eMin * 0.5) ? 'fill-coral' : 'fill-amber')}"
+                               th:style="'width: ' + ${#numbers.formatDecimal(pctBarra, 1, 'POINT', 0, 'COMMA')} + '%;'">
                           </div>
                         </div>
                       </div>
@@ -237,21 +241,21 @@
                     <!-- 5. Nível de Risco -->
                     <td class="text-center">
                       <!-- Esgotado -->
-                      <span th:if="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= 0}"
+                      <span th:if="${qEstoque <= 0}"
                             class="sk-status-badge sk-status-esgotado shadow-sm">
                         <i class="fas fa-ban"></i>
                         <span th:text="#{stock.alertas.esgotados}">ESGOTADO</span>
                       </span>
 
                       <!-- Crítico -->
-                      <span th:if="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) > 0 and (produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) <= ((produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0) * 0.5)}"
+                      <span th:if="${qEstoque > 0 and qEstoque <= (eMin * 0.5)}"
                             class="sk-status-badge sk-status-critico shadow-sm">
                         <i class="fas fa-radiation"></i>
                         <span th:text="#{stock.alertas.criticos}">CRÍTICO</span>
                       </span>
 
                       <!-- Atenção -->
-                      <span th:if="${(produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) > ((produto.estoqueMinimo != null && produto.estoqueMinimo > 0 ? produto.estoqueMinimo : 5.0) * 0.5)}"
+                      <span th:if="${qEstoque > (eMin * 0.5)}"
                             class="sk-status-badge sk-status-atencao shadow-sm">
                         <i class="fas fa-exclamation-triangle"></i>
                         <span th:text="#{stock.alertas.atencao}">ATENÇÃO</span>
@@ -263,7 +267,7 @@
                       <div class="sk-sugestao-pill">
                         <i class="fas fa-arrow-circle-down text-emerald me-1"></i>
                         <strong class="text-emerald"
-                                th:text="'+' + ${#numbers.formatDecimal((produto.estoqueMinimo != null && produto.estoqueMinimo > (produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0) ? (produto.estoqueMinimo - (produto.quantidadeEstoque != null ? produto.quantidadeEstoque : 0.0)) : 10.0), 1, 'POINT', 2, 'COMMA')}">
+                                th:text="'+' + ${#numbers.formatDecimal((eMin > qEstoque ? (eMin - qEstoque) : 10.0), 1, 'POINT', 2, 'COMMA')}">
                           +10.00
                         </strong>
                         <span class="text-muted small ms-1" th:text="${produto.unidadeMedida != null ? produto.unidadeMedida : 'un'}">un</span>
@@ -275,12 +279,12 @@
                       <div class="d-inline-flex align-items-center gap-1">
                         <a th:href="@{/stock/entrada(produtoId=${produto.id})}"
                            class="btn sk-btn-repor-mini shadow-sm"
-                           title="Registar Entrada Imediata deste Artigo">
-                          <i class="fas fa-plus-circle me-1"></i><span>Repor</span>
+                           th:title="#{estoque.btn.repor_mini}" title="Registar Entrada Imediata deste Artigo">
+                          <i class="fas fa-plus-circle me-1"></i><span th:text="#{estoque.btn.repor_txt}">Repor</span>
                         </a>
                         <a th:href="@{/stock/ajuste(produtoId=${produto.id})}"
                            class="btn sk-action-btn sk-action-btn-amber"
-                           title="Ajustar Contagem Física">
+                           th:title="#{estoque.btn.ajustar}" title="Ajustar Contagem Física">
                           <i class="fas fa-sliders-h"></i>
                         </a>
                       </div>
@@ -293,10 +297,10 @@
                       <div class="sk-empty-celebration mb-3">
                         <i class="fas fa-shield-check text-emerald fa-3x"></i>
                       </div>
-                      <h4 class="fw-bold text-dark mb-1">Inventário 100% Seguro!</h4>
-                      <p class="text-muted small mb-3">Todos os artigos estão acima dos limites mínimos de segurança e não existem rupturas no momento.</p>
+                      <h4 class="fw-bold text-dark mb-1" th:text="#{estoque.ok.titulo}">Inventário 100% Seguro!</h4>
+                      <p class="text-muted small mb-3" th:text="#{estoque.ok.desc}">Todos os artigos estão acima dos limites mínimos de segurança e não existem rupturas no momento.</p>
                       <a th:href="@{/stock/saldos}" class="btn sk-btn-ghost d-inline-flex align-items-center gap-2">
-                        <i class="fas fa-boxes"></i> Consultar Saldos de Inventário
+                        <i class="fas fa-boxes"></i> <span th:text="#{estoque.ok.link}">Consultar Saldos de Inventário</span>
                       </a>
                     </td>
                   </tr>
@@ -307,21 +311,21 @@
             <!-- Empty Search State -->
             <div id="emptySearchState" class="text-center py-5 d-none">
               <div class="sk-empty-icon mb-3"><i class="fas fa-search-minus"></i></div>
-              <h5 class="fw-bold">Nenhum artigo encontrado</h5>
-              <p class="text-muted small mb-0">Tente ajustar o termo de pesquisa ou o filtro aplicado.</p>
+              <h5 class="fw-bold" th:text="#{estoque.vazio.titulo}">Nenhum artigo encontrado</h5>
+              <p class="text-muted small mb-0" th:text="#{estoque.vazio.desc}">Tente ajustar o termo de pesquisa ou o filtro aplicado.</p>
             </div>
 
             <!-- Footer summary -->
             <div class="d-flex align-items-center justify-content-between px-4 py-3 border-top" style="background: #fafbfc;">
               <small class="text-muted">
-                <span id="visibleCount">0</span> de <span id="totalDbCount">0</span> artigos em risco visíveis
+                <span id="visibleCount">0</span> <span th:text="#{estoque.lbl.de}">de</span> <span id="totalDbCount">0</span> <span th:text="#{estoque.artigos_em_risco}">artigos em risco visíveis</span>
               </small>
               <div class="d-flex align-items-center gap-2">
                 <a th:href="@{/stock/saldos}" class="sk-btn-ghost">
-                  <i class="fas fa-boxes me-1"></i> Ver Todos os Saldos
+                  <i class="fas fa-boxes me-1"></i> <span th:text="#{estoque.btn.ver_saldos}">Ver Todos os Saldos</span>
                 </a>
                 <a th:href="@{/stock/entrada}" class="sk-btn-stock-entrada">
-                  <i class="fas fa-plus-circle me-1"></i> Entrada em Armazém
+                  <i class="fas fa-plus-circle me-1"></i> <span th:text="#{estoque.btn.entrada}">Entrada em Armazém</span>
                 </a>
               </div>
             </div>
